@@ -1,0 +1,2 @@
+#include "orbit.hpp"
+int main(){try{root="package";config();cache="tests/cache";loadGP();for(auto &s:names){auto j=nearest(s,midnight("2026-11-19"),3);cout<<s<<" "<<gp[s].size()<<" ";if(!j.empty()){Orbit o(j);auto x=o.at(midnight("2026-11-19"));cout<<iso(o.epoch)<<" "<<lat(x.q)<<" "<<lon(x.q)<<" "<<x.h;}cout<<endl;}}catch(exception&e){cerr<<e.what();return 1;}}

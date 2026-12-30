@@ -1,0 +1,28 @@
+.geo-flag{margin-left:6px;color:#ffcd82;font-size:11px}
+#about-open,#about-close{display:grid;place-items:center;width:30px;height:30px;padding:0;color:#bed3e7;background:transparent;border:0;border-radius:50%}
+#about-open:hover,#about-close:hover{color:#fff;background:#36485b}
+#about-open:focus-visible,#about-close:focus-visible{outline:2px solid #91cfff;outline-offset:2px}
+#about-dialog{margin:auto;width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:24px 28px;color:#d5dfe9;background:#22282f;border:1px solid #506074;border-radius:10px;box-shadow:0 18px 72px #0008;line-height:1.6;overscroll-behavior:contain}
+#about-dialog::backdrop{background:rgba(5,10,16,.66)}
+#about-close{position:absolute;right:14px;top:14px}
+#about-name{display:flex;align-items:center;gap:10px;margin:0 26px 14px 0;font-size:21px;color:#f6f9fc;line-height:1.3}
+#about-name small{font-size:14px;color:#90cbff;letter-spacing:.04em}
+#about-dialog .about-use{margin-top:8px}
+#about-dialog #about-summary,#about-dialog .about-use{line-height:1.75;text-wrap:pretty}
+#about-dialog dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:17px 0;padding:16px 0;border-block:1px solid #3e4a57}
+#about-dialog dt,#about-dialog .rights{color:#a4b4c4}
+#about-dialog dd{margin:0;color:#8192a5}
+#about-dialog a{color:#99d1ff;white-space:nowrap}
+#about-dialog a:hover{color:white}
+#about-dialog .rights{font-size:12px;margin-top:4px}
+#about-disclosure{margin:0 0 16px;padding-left:12px;border-left:3px solid #679bc1;font-size:13px;line-height:1.65;color:#c7d5e1;text-wrap:pretty}
+#about-disclosure strong{display:block;margin-bottom:3px;color:#a1d5ff;font-weight:600}
+#about-dialog #about-author a{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:620px){
+  #about-dialog{padding:20px}
+  #about-dialog dl{grid-template-columns:1fr;gap:2px}
+  #about-dialog dt:not(:first-child){margin-top:6px}
+  #about-name{font-size:18px;gap:6px}
+  #about-name small{display:none}
+}
+@media(max-width:960px){.tabs{flex-wrap:wrap}.tabs span{display:none}}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN" data-initializing><head><style>html[data-initializing] body{visibility:hidden}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>卫星轨道交叉预报</title><link rel="icon" href="/assets/satellite.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/worldview-ol.css">
+<link rel="stylesheet" href="/assets/irs.css">
+<script src="/assets/language.js" defer></script><script src="/assets/worldview-ol.js" defer></script>
+<script src="/map-assets/proj4/proj4.js" defer></script><script src="/assets/worldview-map.js" defer></script><link rel="stylesheet" href="/assets/orbit-home.css"><link rel="stylesheet" href="/assets/orbit-calendar.css"><script src="/assets/platforms.js" defer></script><script src="/assets/worldview-orbits.js" defer></script><script src="/assets/orbit-calendar.js" defer></script><link rel="stylesheet" href="/assets/polar.css"><link rel="stylesheet" href="/assets/cross.css"><script src="/assets/timeline.js" defer></script><script src="/assets/polar.js" defer></script><link rel="stylesheet" href="/assets/records.css"><link rel="stylesheet" href="/assets/satellites.css"><script src="/assets/records.js" defer></script><script src="/assets/orbit-home.js" defer></script><script src="/assets/irs.js" defer></script><link rel="stylesheet" href="/assets/language.css"><link rel="stylesheet" href="/assets/help.css"><script src="/assets/help.js" defer></script></head>
+<body><div class="portal-scroll"><header class="masthead"><div class="brand"><img src="/assets/satellite.svg" alt=""><h1>卫星轨道交叉预报</h1></div><div class="run-state"><span id="run-badge" class="badge pending">正在读取预报</span><button type="button" class="language-toggle">English</button><button type="button" id="about-open" aria-label="软件说明" title="软件说明" aria-haspopup="dialog" aria-controls="about-dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor" stroke="none"/><path d="M12 11.5v5" stroke-linecap="round"/></svg></button></div></header>
+<nav class="tabs" aria-label="主要功能"><button data-tab="overview" aria-selected="true">极轨交叉</button><button data-tab="irs" aria-selected="false">静轨交叉</button><button data-tab="satellites" aria-selected="false">卫星概况</button><button data-tab="history" aria-selected="false">预报记录</button><span>UTC · 轨道预报</span></nav>
+<main><div id="error" role="alert" hidden></div><section id="overview" class="tab-panel cross-page">
+  <div class="section-heading"><h2>极轨卫星 × 极轨卫星</h2><span class="query-warning" id="polar-warning" role="status" hidden></span><span id="prediction-range"></span></div>
+  <div class="cross-controls">
+  <form class="filters" id="polar-form">
+    <label>开始日期（UTC）<input type="date" id="polar-start" required></label>
+    <label>结束日期（含当天）<input type="date" id="polar-end" required></label>
+    <label>极轨卫星<select id="satellite-filter"><option value="">全部卫星</option></select></label>
+    <label>卫星组合<select id="pair-filter"><option value="">全部组合</option></select></label>
+    <label>交叉类型<select id="mode-filter"><option value="">SNO / SNO-X</option><option value="SNO">SNO</option><option value="SNOX">SNO-X</option></select></label>
+    <label>最大时差<select id="polar-lag"><option value="900">15 分钟</option><option value="600">10 分钟</option><option value="300">5 分钟</option><option value="60">1 分钟</option></select></label>
+    <button class="active">查询</button><button type="button" id="polar-latest" disabled>最近已算日</button><button type="button" id="polar-export" disabled>导出 CSV</button>
+  </form>
+  <section class="timeline" id="polar-timeline" aria-label="交叉分布">
+    <div class="time-head"><strong>交叉分布 · UTC</strong><span class="time-key"><i>SNO</i><i>SNO-X</i></span><span class="time-step"></span><span class="time-selection"></span><span class="time-guide">拖选放大</span><button class="time-reset" type="button" title="双击时间轴也可恢复原始时间范围" hidden>还原</button><span id="filtered-count" aria-live="polite"></span></div>
+    <div class="time-plot"></div><div class="time-axis"></div><div class="time-tip" hidden></div>
+  </section>
+  </div>
+  <div class="overview-grid cross-grid"><section class="panel event-panel"><div class="table-scroll"><table><thead><tr><th>卫星组合</th><th>类型</th><th>卫星 1 过境 UTC</th><th>卫星 2 过境 UTC</th><th>轨向</th><th>纬度 / 经度</th><th>时差</th></tr></thead><tbody id="event-rows"></tbody></table><p id="event-empty" class="empty" hidden></p></div><footer class="pagination"><span id="page-status"></span><button id="previous-page">上一页</button><button id="next-page">下一页</button></footer></section>
+<aside class="panel polar-panel" aria-label="极轨双星轨迹">
+  <div class="panel-heading"><h3 id="polar-title">双星轨迹</h3>
+    <div class="polar-tools">
+      <button id="polar-wide" aria-pressed="true">轨迹全景</button>
+      <button id="polar-zoom" aria-pressed="false">交叉近景</button>
+      <a id="polar-link" class="event-link" hidden>详细轨道 ↗</a>
+    </div>
+  </div>
+  <div class="polar-view">
+    <div id="polar-map" aria-label="双星地面轨迹与飞行方向"></div>
+    <span id="polar-message" role="status">选择交叉事件</span>
+  </div>
+  <div id="polar-info" hidden>
+    <div id="polar-legend"><span id="polar-source"></span><span id="polar-target"></span><span id="polar-point"></span><span id="polar-projection"></span></div>
+    <div id="polar-detail"></div>
+  </div>
+</aside></div></section>
+<section id="irs" class="tab-panel cross-page" hidden>
+  <div class="section-heading"><h2>静轨探测仪 × 极轨卫星</h2><span class="query-warning" id="irs-warning" role="status" hidden></span><span id="irs-coverage"></span></div>
+  <div class="cross-controls">
+  <form class="filters" id="irs-form">
+    <label>开始日期（UTC）<input type="date" id="irs-start" required></label>
+    <label>结束日期（含当天）<input type="date" id="irs-end" required></label>
+    <label>静轨卫星 / 仪器<select id="irs-channel"><option value="all">全部静轨仪器</option><option value="giirs">FY-4B / GIIRS</option><option value="irs">MTG-S1 / IRS</option></select></label>
+    <label>极轨卫星<select id="irs-satellite"><option value="">全部卫星</option></select></label>
+    <label>最大时差<select id="irs-lag"><option value="900">15 分钟</option><option value="600">10 分钟</option><option value="300">5 分钟</option><option value="60">1 分钟</option></select></label>
+    <label>静轨天顶角上限<select id="irs-angle"><option value="90">全部</option><option>60</option><option>45</option><option>30</option><option>15</option></select></label>
+    <button class="active">查询</button><button type="button" id="irs-latest">最近已算日</button><button type="button" id="irs-export" disabled>导出 CSV</button>
+  </form>
+  <section class="timeline" id="irs-timeline" aria-label="交叉分布">
+    <div class="time-head"><strong>交叉分布 · UTC</strong><span class="time-step"></span><span class="time-selection"></span><span class="time-guide">拖选放大</span><button class="time-reset" type="button" title="双击时间轴也可恢复原始时间范围" hidden>还原</button><span id="irs-total" aria-live="polite"></span></div>
+    <div class="time-plot"></div><div class="time-axis"></div><div class="time-tip" hidden></div>
+  </section>
+  </div>
+  <div class="irs-grid cross-grid">
+    <section class="panel"><div class="table-scroll"><table><thead><tr><th>极轨卫星</th><th>静轨仪器</th><th>极轨过境 UTC</th><th>静轨估计 UTC</th><th>时差</th><th>天顶角</th><th>轨向</th></tr></thead><tbody id="irs-rows"></tbody></table><p id="irs-empty" class="empty"></p></div>
+      <footer class="pagination"><span id="irs-page"></span><button id="irs-prev">上一页</button><button id="irs-next">下一页</button></footer>
+    </section>
+    <aside class="panel geo-panel">
+      <div class="panel-heading">
+        <h3 id="irs-title">选择候选查看位置</h3>
+        <div class="geo-views" role="group" aria-label="地图范围">
+          <button id="irs-full" aria-pressed="true">观测全区</button><button id="irs-close" aria-pressed="false">窗口近景</button>
+        </div>
+      </div>
+      <div id="irs-map" aria-label="静轨标称扫描区与极轨卫星飞行方向"></div>
+      <div id="irs-map-status" role="status" hidden></div>
+      <div id="geo-legend" aria-label="地图图例">
+        <div><i class="key-area"></i><span id="irs-area">静轨标称覆盖区</span></div>
+        <div><i class="key-sector"></i><span id="irs-sector">所选扫描区</span></div>
+        <div><i class="key-dwell"></i><span>驻留区</span></div>
+        <div><i class="key-line"></i><span id="irs-line">初筛合格轨段</span></div>
+        <div><i class="key-tail"></i><span id="irs-tail">窗外轨迹与航向</span></div>
+        <div><i class="key-point"></i><span>最小时差位置</span></div>
+      </div>
+      <div id="irs-detail"></div>
+    </aside>
+  </div>
+  
+</section>
+<section id="satellites" class="tab-panel" hidden>
+  <div class="section-heading"><h2>极轨卫星</h2><span>赤道过境时间为地方太阳时，轨道参数由根数推算</span></div>
+  <div id="satellite-cards" class="satellite-grid">正在读取极轨概况…</div>
+  <div class="section-heading"><h2>静止轨道卫星</h2><span>SGP4 推算 · 经度向东为正，纬度向北为正 · 交叉预报使用标称星位</span></div>
+  <div id="geo-cards" class="satellite-grid">正在读取静轨概况…</div>
+</section>
+<section id="history" class="tab-panel" hidden>
+  <div class="records-bar">
+    <div id="record-types" role="group">
+      <button data-kind="all">全部交叉</button><button data-kind="polar">极轨交叉</button><button data-kind="geo">静轨交叉</button>
+    </div>
+    <label>开始日期（UTC）<input id="record-start" type="date"></label>
+    <label>结束日期（含当天）<input id="record-end" type="date"></label>
+    <label>极轨卫星<select id="record-satellite"><option value="ALL">全部卫星</option></select></label>
+    <label id="record-instrument" hidden>静轨仪器<select id="record-channel"><option value="geo">全部静轨仪器</option><option value="giirs">FY-4B / GIIRS</option><option value="irs">MTG-S1 / IRS</option></select></label>
+    <label class="gaps-only"><input type="checkbox" id="record-only"><span id="only-label"></span></label>
+    <button id="record-refresh"></button>
+    <button class="active" id="record-fill" disabled></button>
+  </div>
+  <div class="records-status"><span id="record-summary"></span><span id="record-job" role="status"></span></div>
+  <div class="records-grid">
+    <section class="panel pair-archive">
+      <div class="table-scroll"><table><thead><tr><th>卫星组合</th><th id="col-ready"></th><th id="col-missing"></th><th id="col-count"></th></tr></thead><tbody id="record-rows"></tbody></table>
+      <p id="record-empty" class="empty" hidden></p></div>
+    </section>
+    <section class="panel calendar-archive">
+      <div class="panel-heading"><h3 id="record-name"></h3>
+        <div class="record-year">
+          <button id="record-prev" type="button">‹</button>
+          <select id="record-year"></select>
+          <button id="record-next" type="button">›</button>
+        </div>
+        <button id="pair-fill" disabled></button></div>
+      <div id="record-legend"></div>
+      <div id="record-months"></div>
+      <div class="record-detail"><span id="record-selected"></span><a id="record-link" hidden target="_blank" rel="noopener"></a><button id="day-fill" hidden></button></div>
+    </section>
+  </div>
+</section>
+</main></div>
+<footer class="page-bottom"><span class="author">© 王俊伟</span></footer>
+<dialog id="about-dialog" aria-labelledby="about-name" aria-describedby="about-summary">
+  <button type="button" id="about-close" autofocus aria-label="关闭" title="关闭">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+  </button>
+  <h2 id="about-name"><img src="/assets/satellite.svg" alt="" width="32" height="32"><span>卫星轨道交叉预报</span> <small>SCP</small></h2>
+  <p id="about-summary">SCP 根据轨道根数、观测范围和扫描时间，预报不同卫星在相近时刻观测同一区域的机会，为多源观测比对和交叉定标提供候选时段。</p>
+  <p class="about-use">可按日期和卫星组合回算历史事件或预报未来交叉，通过时间轴和地图查看交叉位置与匹配窗口，并导出 CSV。实际匹配需用观测数据核验。</p>
+  <dl>
+    <dt>轨道根数</dt><dd><a href="https://celestrak.org/">CelesTrak</a> · <a href="https://satchecker.cps.iau.org/">IAU SatChecker</a></dd>
+    <dt>轨道推算</dt><dd><a href="https://pypi.org/project/sgp4/">SGP4 / SDP4</a> · WGS 84</dd>
+    <dt>观测参数</dt><dd><a href="https://space.oscar.wmo.int/">WMO OSCAR</a> · <a href="https://user.eumetsat.int/">EUMETSAT</a> · <a href="https://www.star.nesdis.noaa.gov/">NOAA STAR</a></dd>
+    <dt>底图影像来源</dt><dd>NASA Blue Marble</dd>
+  </dl>
+  <p id="about-disclosure"><strong>发布声明</strong><span>卫星轨道交叉预报是王俊伟以个人名义发布的开源科研软件。预报结果仅供科研参考。</span></p>
+  <div class="about-credit">
+    <div>
+      <p id="about-author">© 王俊伟</p>
+      <p class="rights">原创代码采用 Apache 2.0 许可。第三方数据和组件遵循各自的条款。</p>
+    </div>
+  </div>
+</dialog>
+</body></html>

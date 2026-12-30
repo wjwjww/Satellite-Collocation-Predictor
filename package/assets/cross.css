@@ -1,0 +1,177 @@
+/* Both tabs use the same column widths and vertical rhythm, including empty states. */
+.cross-page .section-heading{margin-bottom:10px}
+.cross-page .filters{
+  display:grid;align-items:end;
+}
+.cross-page .filters label{min-width:0;white-space:nowrap}
+.cross-page .filters .calendar-field,.cross-page .filters select,
+.cross-page .filters .calendar-input{width:100%;min-width:0;height:34px;font-size:13px}
+.cross-page .filters .calendar-input{padding:6px 8px;color:#eee}
+.cross-page .filters>button{white-space:nowrap}
+.cross-page .section-heading{gap:16px;align-items:center}
+.cross-page .section-heading h2{flex:none}
+.cross-page .section-heading .query-warning{margin-left:auto;min-width:0;color:#ffd087;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cross-page .section-heading span:last-child{flex:none}
+@media(max-width:650px){.cross-page .section-heading .query-warning:not([hidden]){display:block}}
+.cross-page .cross-grid{
+  display:grid;grid-template-columns:var(--columns);gap:16px;
+  --panel-height:clamp(490px,calc(100vh - 331px - var(--extra-height)),1020px);
+  --legend-height:35px;--detail-height:86px;
+}
+.cross-grid>.panel{height:var(--panel-height);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.cross-page .table-scroll{height:auto;max-height:none;min-height:0;flex:1 1 0}
+.cross-page th,.cross-page td{padding:10px clamp(6px,.49vw,12px);font-variant-numeric:tabular-nums}
+.cross-grid .pagination{height:48px;flex:none;border-top:1px solid #434e5a}
+.cross-grid>aside{container-type:inline-size}
+.cross-grid>aside .panel-heading,#irs .cross-grid .panel-heading{
+  height:48px;gap:8px;padding:9px 12px;flex:none;flex-wrap:nowrap
+}
+.cross-grid .panel-heading h3{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.cross-grid .panel-heading>div{flex:none}
+.cross-grid .polar-view,#irs-map{position:relative;min-height:0;height:auto;flex:1 1 0;background:#101d30}
+#polar-info{display:contents}
+#polar-info[hidden],#geo-legend[hidden]{display:none}
+#irs-detail:empty{display:none}
+.cross-grid>aside:has(#polar-info[hidden])::after,
+.cross-grid>aside:has(#geo-legend[hidden])::after{
+  content:"暂无可显示的轨迹信息";display:grid;place-items:center;flex:none;box-sizing:border-box;
+  height:calc(var(--legend-height) + var(--detail-height));color:#9bb0c4;font-size:13px;border-top:1px solid #434e5a
+}
+#irs-map-status:not([hidden]){position:absolute;z-index:2;top:55px;right:10px;left:45px;background:#141d28de}
+.cross-grid .geo-panel{position:relative}
+#polar-legend,#geo-legend{
+  flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px;padding:7px 13px;
+  font-size:12px;height:var(--legend-height);overflow:auto;scrollbar-width:thin
+}
+#polar-detail,#irs-detail{
+  flex:none;display:grid;align-content:center;grid-template-columns:1fr 1fr;gap:3px 16px;
+  height:var(--detail-height);font-size:13px;color:#cfdeea;line-height:1.5;padding:8px 13px;
+  font-variant-numeric:tabular-nums;overflow:auto;scrollbar-width:thin
+}
+.cross-grid :is(#polar-detail,#irs-detail) p{margin:0;display:flex;align-items:baseline;gap:8px}
+.cross-grid :is(#polar-detail,#irs-detail) p:first-child{color:#91dbf7}
+.cross-grid :is(#polar-detail,#irs-detail) p:nth-child(3){color:#f6cc91}
+.cross-grid :is(#polar-detail,#irs-detail) span{color:#9bb0c4;min-width:6.6em;font-size:12px}
+.cross-grid :is(#polar-detail,#irs-detail) b{font-weight:400;white-space:pre-wrap}
+@container(max-width:810px){
+  #polar-detail,#irs-detail{grid-template-columns:1fr;--detail-height:151px}
+  .cross-grid>aside::after{--detail-height:151px}
+}
+@container(max-width:715px){
+  #polar-legend,#geo-legend{--legend-height:58px;display:grid;column-gap:9px}
+  #geo-legend{grid-template-columns:repeat(3,1fr)}
+  #polar-legend{grid-template-columns:repeat(2,1fr)}
+  #polar-projection{margin-left:0}
+  .cross-grid>aside::after{--legend-height:58px}
+}
+@container(max-width:500px){
+  #polar-detail,#irs-detail{font-size:12px}
+  .cross-grid :is(#polar-detail,#irs-detail) span{min-width:5.9em}
+  .polar-tools button,.polar-tools a{padding-inline:6px}
+}
+@container(max-width:445px){
+  #geo-legend,#polar-legend{--legend-height:80px;grid-template-columns:repeat(2,1fr)}
+  #polar-detail,#irs-detail{--detail-height:185px;align-content:start}
+  .cross-grid>aside::after{--legend-height:80px;--detail-height:185px}
+}
+@media(max-width:1100px){
+  .cross-grid>section.panel{height:370px}
+  .cross-grid>aside.panel{height:590px}
+}
+@media(max-width:555px){
+  .cross-page .section-heading{min-height:49px}
+  .cross-grid>aside .panel-heading,#irs .cross-grid .panel-heading{height:78px;align-items:start;flex-direction:column}
+  .cross-grid>aside.panel{height:650px}
+}
+
+/* The distribution shares its horizontal bounds with the map on desktop. */
+.cross-page{--columns:minmax(0,1.3fr) minmax(460px,1fr);--extra-height:0px}
+.cross-controls{display:grid;grid-template-columns:var(--columns);gap:16px;margin-bottom:10px}
+.cross-controls .filters{
+  min-width:0;margin:0;gap:8px;
+  grid-template-columns:1.1fr 1.1fr 1fr 1.58fr 1fr .8fr repeat(3,max-content)
+}
+.cross-controls .filters select{padding-inline:6px}
+.cross-controls .filters>button{padding-inline:9px}
+.timeline{
+  --sno:#51bfdf;--snox-color:#cd94ff;container-type:inline-size;user-select:none;
+  min-width:0;position:relative;display:grid;grid-template-rows:18px minmax(22px,1fr) 17px;
+  font-size:12px;font-variant-numeric:tabular-nums;line-height:17px;color:#a7bbce
+}
+.time-head{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.time-key,.time-key i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.time-key{gap:10px}
+.time-key i::before{content:"";width:9px;height:9px;background:var(--sno);border-radius:1px}
+.time-key i+i::before{background:var(--snox-color)}
+.time-guide{color:#91a6bb}
+.time-reset{border:0;background:none;padding:0 4px;font-size:12px;line-height:17px;color:#92deff;text-decoration:underline}
+.time-reset:hover{color:#fff}
+.time-axis,.time-plot{cursor:crosshair;touch-action:none}
+.time-brush{
+  position:absolute;top:20px;bottom:17px;z-index:3;pointer-events:none;
+  background:#75c6ff40;border:1px solid #cbeeff;box-shadow:0 0 4px #a4def755
+}
+@container(max-width:610px){
+  .time-head{gap:8px}
+  .time-guide{display:none}
+}
+@container(max-width:510px){.time-selection{display:none}}
+@container(max-width:395px){
+  .time-head{font-size:11px;gap:6px}
+  .time-head strong{font-size:0}
+  .time-head strong::after{content:"UTC";font-size:11px}
+}
+@container(max-width:330px){.time-head strong{display:none}.time-key{gap:4px}}
+.time-head strong{font-weight:500;color:#c8d9e8}
+.time-head span:last-child{margin-left:auto;color:#c5d9e8}
+.time-selection{display:flex;gap:6px;align-items:center;color:#ffca7a}
+.time-selection:not(:empty)::before{content:"";height:10px;width:2px;background:#ffb44a}
+.time-plot{
+  display:flex;position:relative;align-items:stretch;min-width:0;
+  background:#192532;border-bottom:1px solid #53697b;margin:2px 0 0
+}
+.time-plot>*{flex:none;min-width:0;position:relative;background:none;padding:0;border:0;border-radius:0}
+.time-plot .missing{background:repeating-linear-gradient(120deg,#232b32 0 4px,#384047 4px 5px)}
+.time-plot button::after{
+  content:"";position:absolute;bottom:0;left:1px;right:1px;
+  height:var(--amount);min-height:3px;background:var(--sno);border-radius:1px 1px 0 0
+}
+.time-plot button:hover,.time-plot button:focus-visible{background-color:#284963}
+.time-plot button.snox-only::after{background:var(--snox-color)}
+.time-plot button.mixed::after{
+  min-height:4px;--split:clamp(2px,var(--snox-share),100% - 2px);
+  background:linear-gradient(to bottom,var(--snox-color) var(--split),var(--sno) var(--split))
+}
+.time-plot button:is(:hover,:focus-visible)::after{filter:brightness(1.25)}
+.time-plot button[aria-current]{background-color:#ffbd5e22}
+#event-rows .mode{border-color:#438eaa;color:#8fe1ff;background:#153644}
+#event-rows .mode.snox{border-color:#aa76dd;color:#ebd1ff;background:#493263}
+.time-plot.has-selection::after{
+  position:absolute;content:"";left:clamp(0px,var(--position),100% - 2px);width:2px;top:0;bottom:0;
+  background:#ffb44a;pointer-events:none;box-shadow:0 0 2px #653908
+}
+.time-axis{position:relative;font-size:11px;line-height:18px}
+.time-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.time-axis .first{transform:none}
+.time-axis .last{transform:translateX(-100%)}
+.time-tip{
+  position:absolute;z-index:6;bottom:calc(100% + 2px);pointer-events:none;
+  width:max-content;max-width:100%;padding:4px 9px;background:#0e1926;color:#e2f4ff;
+  border:1px solid #53778f;border-radius:3px;box-shadow:0 3px 10px #0006
+}
+@media(max-width:1930px){
+  .cross-page{--extra-height:42px}
+  .cross-controls .filters{grid-template-columns:1.12fr 1.12fr 1fr 1.45fr 1fr .8fr}
+}
+@media(max-width:1410px){
+  .cross-page{--extra-height:107px}
+  .cross-controls{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@media(max-width:1100px){.cross-page{--columns:minmax(0,1fr)}}
+@media(max-width:920px){.cross-controls .filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:555px){
+  .cross-controls .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cross-controls .filters>button:last-child{grid-column:span 2}
+  .time-head{gap:8px;font-size:11px}
+  .time-selection{display:none}
+}

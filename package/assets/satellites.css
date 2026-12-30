@@ -1,0 +1,17 @@
+/* Both orbit types use the same grid, card and typography at every width. */
+#satellites .section-heading{gap:8px 24px;flex-wrap:wrap}
+#satellites .satellite-grid+.section-heading{margin-top:22px}
+#satellites .satellite-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1549px){#satellites .satellite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:969px){#satellites .satellite-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:649px){#satellites .satellite-grid{grid-template-columns:1fr}}
+.satellite-card{padding:15px 18px;font-variant-numeric:tabular-nums}
+.satellite-card dl{margin:0;gap:6px 10px;grid-template-columns:auto minmax(0,1fr)}
+.satellite-card .norad{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.satellite-card .norad strong{font-size:13px;color:#b7d9ee}
+.satellite-card .norad span{margin-left:auto}
+.satellite-card .epoch{margin-top:11px;padding-top:8px;min-height:calc(3.1em + 9px);white-space:pre-wrap}
+@media(max-width:359px){
+  .satellite-card{padding-inline:10px}
+  .satellite-card dl{column-gap:5px;font-size:12px}
+}

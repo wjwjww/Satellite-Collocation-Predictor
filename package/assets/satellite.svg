@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="solar" x2=".3" y2="1"><stop stop-color="#6ee5ff"/><stop offset="1" stop-color="#1764dc"/></linearGradient>
+    <linearGradient id="bus" x2=".45" y2="1"><stop stop-color="#fff2ac"/><stop offset="1" stop-color="#ef8a20"/></linearGradient>
+    <g id="wing" stroke-linejoin="round">
+      <rect x="0" y="0" width="22" height="19" rx="2" stroke="#112b4e" stroke-width="2.6" fill="url(#solar)"/>
+      <path d="M7 1v17M15 1v17M1 9.5h20" stroke="#153e84" stroke-width="1.5"/>
+      <rect x=".8" y=".8" width="20.4" height="17.4" rx="1.3" fill="none" stroke="#c8f7ff" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <g transform="rotate(-42 32 32)" stroke="#132b45" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M24 30H13v5h38v-5H37" fill="#c0dbea"/>
+    <use href="#wing" x="-5" y="23"/><use href="#wing" x="47" y="23"/>
+    <rect x="25" y="15" width="14" height="34" rx="2.8" fill="#cdf2ff"/>
+    <rect x="21" y="19" width="22" height="26" rx="4" fill="url(#bus)"/>
+    <circle cx="32" cy="32" r="7" fill="#edfaff"/>
+    <circle cx="32" cy="32" r="3.5" stroke="none" fill="#17518a"/>
+    <path d="M19 6h26C42 21 22 21 19 6Z" fill="#e2f6ff"/>
+    <path d="M32 10V2" stroke-linecap="round"/><circle cx="32" cy="2" r="2.3" fill="#ffc445" stroke-width="1.5"/>
+  </g>
+</svg>

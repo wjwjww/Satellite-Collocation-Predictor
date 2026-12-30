@@ -1,0 +1,40 @@
+Satellite Collocation Predictor (SCP) 1.0
+卫星轨道交叉预报
+Copyright 2026 Junwei Wang (王俊伟)
+wangjw@cma.gov.cn  |  https://www.researchgate.net/profile/Junwei-Wang-28
+
+Junwei Wang publishes SCP as a personal open-source project for scientific research. Forecasts are intended for research use and require observational verification.
+
+卫星轨道交叉预报是王俊伟以个人名义发布的开源科研软件。预报结果仅供科研参考。
+
+The Apache License, Version 2.0 (LICENSE), applies to the original SCP
+software. Third-party works retain their own licenses. Third-party data retain their original terms.
+
+Third-party notices
+Paths below are relative to the installation folder (package/ in source).
+
+- Vallado SGP4/SDP4 via sgp4 2.25, licenses/sgp4-LICENSE.txt
+- nlohmann/json, licenses/json-LICENSE.txt
+- LLVM libc++, libc++abi and libunwind, licenses/libcxx-LICENSE.txt,
+  licenses/libcxxabi-LICENSE.txt and licenses/libunwind-LICENSE.txt
+- Skyfield 1.55, licenses/skyfield-LICENSE.txt (Earth rotation table)
+- OpenLayers, assets/worldview-ol-license.txt
+- Proj4js, map-assets/proj4/LICENSE.txt
+- Public Sans, assets/worldview-public-sans-OFL.txt
+- NASA Worldview, assets/worldview-NOSA-1.3.md. Any covered portions
+  remain under the NASA Open Source Agreement 1.3.
+  Copyright © 2012-2026 United States Government
+  as represented by the Administrator of the
+  National Aeronautics and Space Administration.
+  All Rights Reserved.
+  The distributed map scripts are in the package/assets directory of
+  SCP-Research-1.0-Source.zip, supplied alongside the installer. For the original
+  NASA Worldview sources see https://github.com/nasa-gibs/worldview.
+
+Imagery and geographical references
+Imagery source: NASA Blue Marble.
+The imagery was converted into offline map tiles for use with SCP.
+
+Orbital elements are retrieved at runtime from CelesTrak and IAU SatChecker.
+Instrument and mission references include WMO OSCAR, EUMETSAT
+and NOAA STAR. Data providers retain their respective terms of use.

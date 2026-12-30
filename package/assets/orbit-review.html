@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>卫星轨道交叉预报</title><link rel="icon" href="/assets/satellite.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/worldview-ol.css"><link rel="stylesheet" href="/assets/orbit-review.css"><link rel="stylesheet" href="/assets/orbit-calendar.css">
+<script src="/assets/language.js" defer></script><script src="/assets/worldview-ol.js" defer></script><script src="/map-assets/proj4/proj4.js" defer></script><script src="/assets/worldview-geo.js" defer></script><script src="/assets/worldview-map.js" defer></script><script src="/assets/platforms.js" defer></script><script src="/assets/worldview-orbits.js" defer></script><script src="/assets/orbit-calendar.js" defer></script><script src="/assets/orbit-review.js" defer></script><link rel="stylesheet" href="/assets/language.css"></head>
+<body><main id="orbit-map" aria-label="双星地面轨迹与 SNO 交点"></main>
+<aside class="panel catalogue"><header><img src="/assets/satellite.svg" alt=""><div><b>卫星轨道交叉预报</b></div></header>
+<div class="controls"><label>卫星组合<select id="dataset"></select></label><div class="event-filters"><label>类型<select id="mode"><option value="">SNO / SNO-X</option><option value="SNO">SNO</option><option value="SNOX">SNO-X</option></select></label><label>事件日期（UTC）<input id="date" type="date" required aria-label="事件日期（UTC）"></label></div><div class="date-step"><button id="previous-day">上一日</button><button id="next-day">下一日</button></div><p id="coverage" role="status">正在读取已发布预报…</p></div>
+<div id="event-list" aria-label="SNO 事件列表"></div><footer>轨道交叉预报；尚未进行实测 FOV 匹配。</footer></aside>
+<section class="panel map-tools"><label>投影<select id="projection"><option value="EPSG:4326">全球经纬度</option><option value="EPSG:3413">北极</option><option value="EPSG:3031">南极</option></select></label><label>轨迹展示<select id="context"><option value="actual">实际匹配窗口</option><option value="120">交点前后 2 分钟</option><option value="300">交点前后 5 分钟</option><option value="600">交点前后 10 分钟</option></select></label><button id="all-events" title="当日全部轨迹" aria-label="当日全部轨迹">全天轨迹</button><a class="home-button" href="/" title="返回预报首页" aria-label="返回预报首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 8.5V21h5v-7h3v7h5V8.5"/></svg></a></section>
+<aside id="event-panel" class="panel details" aria-labelledby="event-title">
+  <div class="details-heading">
+    <h1 id="event-title">选择一次交叉事件</h1>
+    <button type="button" id="close-details" title="关闭事件详情" aria-label="关闭事件详情" aria-controls="event-panel">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M3 3l10 10M13 3L3 13"/></svg>
+    </button>
+  </div>
+  <div class="legend"><span><i class="source"></i><b id="source-name">源卫星</b></span><span><i class="target"></i><b id="target-name">目标卫星</b></span></div>
+  <p class="notice" id="track-window-status" hidden>未配置窗口，显示参考时刻前后各 2 分钟。</p>
+  <div id="event-details"></div>
+</aside>
+<button id="open-details" class="panel" type="button" aria-controls="event-panel" aria-expanded="false" hidden>事件详情</button>
+<div id="map-loading" role="status" aria-live="polite" hidden><i></i><span>正在加载轨道…</span></div><div id="date-notice" role="status" hidden></div><div id="error" role="alert" hidden></div><div class="review-credit"><span class="author">© 王俊伟</span><button type="button" class="language-toggle">English</button></div></body></html>

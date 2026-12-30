@@ -1,0 +1,37 @@
+#overview td:last-child{color:#a6e2d1}
+#event-rows tr{cursor:pointer}
+#event-rows tr[aria-selected=true]{background:#20476a;box-shadow:inset 3px 0 #f6b353}
+#event-rows tr:focus-visible{outline:2px solid #f6b353;outline-offset:-2px}
+.polar-panel{display:flex;flex-direction:column}
+.polar-panel .panel-heading{gap:8px;padding:9px 12px;flex-wrap:wrap}
+.polar-tools{display:flex;align-items:center}
+.polar-tools button,.polar-tools a{font-size:12px;padding:4px 9px;white-space:nowrap}
+.polar-tools button[aria-pressed=true]{background:#215886;border-color:#75a9cc}
+.polar-tools a{margin-left:9px}
+.polar-view{position:relative;flex:1;min-height:300px;background:#101d30}
+#polar-map{position:absolute;inset:0}
+#polar-map button{padding:0}
+#polar-message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:9px 15px;background:#0e1b2ae6;color:#dae5ed;text-align:center;border-radius:3px;font-size:13px}
+#polar-legend{background:#1c232b;border-block:1px solid #434e5a}
+#polar-legend span{display:flex;align-items:center;gap:6px}
+#polar-source:before,#polar-target:before{content:"";background:currentColor;clip-path:polygon(0 37%,60% 37%,60% 0,100% 50%,60% 100%,60% 63%,0 63%);width:22px;height:12px}
+#polar-source{color:#50dcff}#polar-target{color:#ff97cc}
+#polar-point:before{content:"";width:10px;height:10px;border-radius:50%;background:#ffac42}
+#polar-projection{margin-left:auto;color:#a4b9cc}
+/* Keep credits in their own row so the last result stays reachable. */
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.portal-scroll{overflow:auto;scrollbar-color:#737b83 #30343a;scrollbar-width:thin}
+.portal-scroll main{padding-bottom:10px}
+.page-bottom{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 15px;width:100%;max-width:2800px;margin-inline:auto;padding:7px 32px 15px;font-size:12px;color:#9faebe}
+.page-bottom .author{white-space:nowrap;margin-left:auto}
+@media(max-width:1600px){.page-bottom{padding-inline:20px}}
+@media(max-width:740px){.page-bottom{padding-block:5px 10px;line-height:1.4}}
+@media(max-width:1610px){
+ #overview td:nth-child(6),#overview th:nth-child(6){display:none}
+}
+@media(max-width:1300px){
+ #overview td:nth-child(5),#overview th:nth-child(5){display:none}
+}
+@media(max-width:1100px){
+ #overview tr td:nth-child(5),#overview tr th:nth-child(5),#overview tr td:nth-child(6),#overview tr th:nth-child(6){display:table-cell}
+}

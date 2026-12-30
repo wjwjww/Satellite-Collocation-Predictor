@@ -1,0 +1,24 @@
+.language-toggle{font:13px/20px "Segoe UI",sans-serif;padding:3px 11px;color:#d1e4f6;background:#253546;border:1px solid #536578;border-radius:3px;cursor:pointer}
+.language-toggle:hover,.language-toggle:focus-visible{background:#28527b}
+.masthead .run-state{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.review-credit{pointer-events:auto;display:flex;align-items:center;gap:12px;z-index:5}
+.author a{color:#a9d8f5}
+:lang(en) .brand h1{font-size:clamp(25px,3vw,48px);letter-spacing:0}
+:lang(en) .catalogue header{justify-content:flex-start;gap:10px;padding:12px}
+:lang(en) .catalogue header img{width:46px}
+:lang(en) .catalogue header>div{text-align:left}
+:lang(en) .catalogue header b{font-size:19px;white-space:nowrap;letter-spacing:-.2px;line-height:1.2}
+@media(max-width:1000px){
+  :lang(en) .catalogue header{gap:12px}
+  :lang(en) .catalogue header img{width:40px}
+  :lang(en) .catalogue header b{font-size:16px}
+}
+:lang(en) .cross-controls .filters>button{padding-inline:7px;font-size:13px}
+:lang(en) .cross-controls .filters label{font-size:11.5px}
+:lang(en) .cross-grid .panel-heading h3{font-size:13px}
+:lang(en) .cross-grid>aside:has(#polar-info[hidden])::after,
+:lang(en) .cross-grid>aside:has(#geo-legend[hidden])::after{content:"No track data to display"}
+:lang(en) #geo-legend{font-size:11px;gap:4px 9px}
+:lang(en) .time-head{gap:9px}
+@media(max-width:850px){:lang(en) .tabs button{padding-inline:8px;font-size:12px}}
+@media(max-width:600px){:lang(en) .masthead{flex-wrap:wrap;gap:8px}:lang(en) .tabs{flex-wrap:wrap}.review-credit{bottom:5px;max-width:95vw;flex-wrap:wrap}}

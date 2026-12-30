@@ -1,0 +1,110 @@
+/* Forecast records */
+.records-bar,.records-status,.record-detail,#record-legend,#record-types,.records-bar label.gaps-only{display:flex;align-items:center}
+.records-bar{align-items:end;gap:12px;flex-wrap:wrap}
+.records-bar label:not([hidden]){display:flex;flex-direction:column;gap:5px;color:#becbd7;font-size:12px;white-space:nowrap}
+.records-bar select,.records-bar .calendar-field{width:150px}
+.records-bar select,.records-bar button,.records-bar .calendar-input{font-size:13px;height:34px}
+.records-bar .calendar-input{width:100%}
+.records-bar label.gaps-only{height:34px;flex-direction:row;gap:6px;cursor:pointer}
+.gaps-only input{accent-color:#489fe3}
+#record-types button+button{border-left:0}
+#record-fill{margin-left:auto}
+.records-status{min-height:45px;gap:10px;flex-wrap:wrap;justify-content:space-between;color:#acc2d6;font-size:13px;padding-block:9px}
+#record-job{color:#ffd18c}
+.records-grid{display:grid;grid-template-columns:minmax(485px,.8fr) minmax(0,1.5fr);gap:16px}
+.records-grid>.panel{height:clamp(465px,calc(100dvh - 335px),1100px);display:flex;flex-direction:column}
+.records-grid .table-scroll{flex:1;max-height:none}
+.records-grid th,.records-grid td{padding:10px clamp(8px,.7vw,14px);font-variant-numeric:tabular-nums}
+.records-grid :is(td,th):not(:first-child){text-align:right}
+#record-rows tr{cursor:pointer}
+#record-rows tr:hover{background:#323d48}
+#record-rows tr[aria-selected=true]{background:#224769;box-shadow:inset 3px 0 #ffbb5a}
+#record-rows td:first-child{font-weight:550}
+#record-rows td.gap{color:#ffbb82}
+#record-rows td.done{color:#76dfbf}
+#record-rows td:nth-child(2){min-width:105px}
+#record-rows .bar{display:block;height:3px;margin-top:4px;background:#455362;border-radius:2px}
+#record-rows .bar i{display:block;height:100%;background:#56c2ae;border-radius:2px}
+.calendar-archive{container:year-panel / size}
+.calendar-archive .panel-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:10px 16px;gap:10px}
+.calendar-archive button{font-size:13px}
+.calendar-archive .panel-heading h3{font-size:16px;overflow-wrap:anywhere}
+.record-year{display:flex;align-items:center;gap:4px}
+.record-year button,.record-year select{height:30px;border-color:#52606e;border-radius:3px}
+.record-year button{width:30px;padding:0;font:22px/1 "Segoe UI",sans-serif}
+.record-year select{min-width:88px;padding:0 6px;font-size:15px;font-weight:600;text-align:center}
+#pair-fill{justify-self:end}
+#record-legend{flex-wrap:wrap;gap:6px 17px;padding:10px 16px;color:#c7d5e2;font-size:12px;background:#1c232a}
+#record-legend span{display:inline-flex;align-items:center;gap:6px}
+#record-legend i{width:13px;height:13px;border-radius:3px}
+#record-months{
+  --columns:4;--rows:3;
+  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(165px,1fr));
+  gap:clamp(10px,1.4cqh,18px) clamp(12px,1.4cqw,24px);
+  flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+  padding:clamp(12px,1.5cqw,20px);background:#22262b;
+}
+.rec-month{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.rec-month h4{margin:0 0 4px;font-size:clamp(13px,1.1cqw,16px);line-height:1.4;font-weight:600;color:#e2ecf6}
+.rec-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:18px repeat(6,minmax(0,1fr));gap:clamp(2px,.36cqh,4px);text-align:center;font-size:11px;color:#a9bbcc}
+.rec-grid button{min-height:0;min-width:0;padding:0;font-size:clamp(12px,1cqw,14px);line-height:1;font-variant-numeric:tabular-nums;border-radius:3px}
+.rec-grid button:disabled{border:1px solid #313943;background:#262b32;color:#737f8b;opacity:1;cursor:default}
+.rec-grid button[aria-current=date]{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.rec-grid button:not(:disabled):hover,.rec-grid button:focus-visible{filter:brightness(1.3);outline:1px solid #ebf6ff}
+.rec-grid button[aria-pressed=true]{outline:2px solid #ffc066;outline-offset:0}
+.rec-grid span{line-height:18px}
+@container year-panel (min-width:795px) and (max-height:700px){
+  #record-months{--columns:6;--rows:2;gap:8px clamp(7px,1cqw,13px);padding:10px;grid-template-rows:repeat(2,minmax(155px,1fr))}
+  .rec-grid{gap:2px}
+  .rec-month h4{font-size:13px}
+}
+@container year-panel (max-height:570px){
+  .calendar-archive .panel-heading{padding:6px 12px}
+  #record-legend{padding:6px 12px;gap:5px 12px}
+  .calendar-archive .record-detail{min-height:40px;padding:5px 12px}
+  .record-detail button{padding-block:4px}
+}
+@container year-panel (min-width:795px) and (max-width:990px) and (max-height:700px){
+  .rec-grid{column-gap:1px;font-size:10px}
+  .rec-grid button{font-size:11px}
+}
+@container year-panel (max-width:790px){
+  #record-months{--columns:3;--rows:4}
+}
+@container year-panel (max-width:590px){
+  #record-months{--columns:2;--rows:6}
+  .calendar-archive .panel-heading{grid-template-columns:1fr auto}
+  .record-year{grid-column:1/-1;grid-row:1;justify-self:center}
+}
+@container year-panel (max-width:400px){
+  #record-months{--columns:1;--rows:12;grid-template-rows:repeat(12,222px)}
+}
+#history .has-events{background:#18604d;color:#bdf6dd;border:1px solid #398a73}
+#history .no-events{background:#24496e;color:#b9dcff;border:1px solid #386592}
+#history .failed{background:#753d43;color:#ffd6d4;border:1px solid #b86569}
+#history .missing{background:#343941;color:#d1d6dc;border:1px dashed #697685}
+@container year-panel (max-width:1060px) and (max-height:700px){
+  #history .missing{border:1px solid #414951;color:#c1cfda}
+}
+#history .na{background:repeating-linear-gradient(130deg,#24282e 0 4px,#343941 4px 5px);color:#8995a2;border:1px solid #353c46}
+.record-detail{min-height:52px;gap:12px;flex-wrap:wrap;border-top:1px solid #45505c;padding:10px 16px;font-size:13px}
+#record-selected{margin-right:auto}
+@media(min-width:1101px) and (max-height:810px){
+  main:has(#history:not([hidden])){padding-top:9px}
+  .records-status{min-height:32px;padding-block:4px}
+}
+@media(max-width:1100px){
+  .records-grid{grid-template-columns:1fr}
+  .records-grid .pair-archive{height:320px}
+  .records-grid .calendar-archive{height:600px}
+  #record-fill{margin-left:0}
+}
+@media(max-width:540px){
+  .records-bar{gap:8px}
+  .records-bar select,.records-bar .calendar-field{width:132px}
+  #record-types button{padding-inline:7px}
+}
+
+#history [hidden]{display:none}
+.records-grid .panel-heading h3{margin:0}
