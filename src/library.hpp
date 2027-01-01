@@ -26,16 +26,20 @@ string csvHeader(bool polar, bool english) {
                               "卫星1窗口结束UTC,卫星2窗口开始UTC,卫星2窗口结束UTC,窗口说明,时差秒,卫星1轨向,"
                               "卫星2轨向,纬度,经度,交角度,事件编号")
                  : english
-                 ? "Polar satellite,Polar instrument,GEO satellite,GEO instrument,Polar pass UTC,Estimated GEO UTC,"
+                 ? "Polar satellite,GEO satellite,GEO instrument,Polar pass UTC,Estimated GEO UTC,"
                    "Polar window start UTC,Polar window end UTC,Estimated GEO window start UTC,Estimated GEO window end UTC,"
-                   "Estimated GEO scan count,GEO minus polar (s),Region,Scan row,Scan column,GIIRS cycle UTC,"
+                   "Estimated GEO scan count,GEO minus polar (s),Region,Scan row,Scan column,Scan cycle UTC,"
                    "GEO zenith (deg),Latitude,Longitude,Direction,Epoch UTC,Previous result,Model,Sample interval (s),"
                    "Max offset (s),Max zenith (deg)"
-                 : "极轨卫星,极轨仪器,静轨卫星,静轨仪器,极轨时刻UTC,静轨估计时刻UTC,极轨窗口开始UTC,"
+                 : "极轨卫星,静轨卫星,静轨仪器,极轨时刻UTC,静轨估计时刻UTC,极轨窗口开始UTC,"
                    "极轨窗口结束UTC,静轨估计窗口开始UTC,静轨估计窗口结束UTC,静轨估计扫描时刻数,静轨减极轨秒,"
-                   "区域,估计扫描行,估计扫描列,GIIRS轮次开始UTC,静轨天顶角度,纬度,经度,轨向,根数历元UTC,"
+                   "区域,估计扫描行,估计扫描列,扫描轮次开始UTC,静轨天顶角度,纬度,经度,轨向,根数历元UTC,"
                    "沿用旧结果,标称模型,采样秒,时差上限秒,天顶角上限度";
     return csv + "\r\n";
+}
+string csvSat(const J &e, string field) {
+    auto k=str(e.at(field));
+    return sats.count(k) && sats.at(k).custom ? sats.at(k).display : k;
 }
 string makeCSV(const J &events, bool polar, bool english) {
     string csv = csvHeader(polar, english);
@@ -51,9 +55,6 @@ string makeCSV(const J &events, bool polar, bool english) {
                 q = &e;
         }
     for (auto &e : events) {
-        string note = e.value("geometry_only", false)
-                          ? (english ? " · CrIS offline, geometry only" : " · CrIS 已停用，仅轨道几何")
-                          : "";
         Strs fields;
         if (polar) {
             bool x = e["mode"] == "SNOX";
@@ -69,8 +70,8 @@ string makeCSV(const J &events, bool polar, bool english) {
                 return e[k] == "ASCENDING" ? (english ? "Ascending" : "升轨")
                                            : (english ? "Descending" : "降轨");
             };
-            fields = {str(e["source_platform"]),
-                      str(e["target_platform"]),
+            fields = {csvSat(e,"source_platform"),
+                      csvSat(e,"target_platform"),
                       x ? "SNO-X" : "SNO",
                       str(e["source_time"]),
                       str(e["target_time"]),
@@ -78,7 +79,7 @@ string makeCSV(const J &events, bool polar, bool english) {
                       str(w["source"]["end_utc"]),
                       str(w["target"]["start_utc"]),
                       str(w["target"]["end_utc"]),
-                      method + note,
+                      method,
                       value(e["time_difference_seconds"]),
                       dir("source_direction"),
                       dir("target_direction"),
@@ -88,7 +89,6 @@ string makeCSV(const J &events, bool polar, bool english) {
                       str(e["id"])};
         } else {
             for (string k : {"platform",
-                             "instrument",
                              "geo_platform",
                              "geo_instrument",
                              "polar_utc",
@@ -114,6 +114,7 @@ string makeCSV(const J &events, bool polar, bool english) {
                              "max_time_seconds",
                              "max_zenith_deg"}) {
                 string field = k == "retained" ? "0" : e.contains(k) ? value(e[k]) : "";
+                if (k=="platform")field=csvSat(e,k);
                 if (english && k == "direction") {
                     if (field == "升轨")
                         field = "Ascending";
@@ -122,7 +123,7 @@ string makeCSV(const J &events, bool polar, bool english) {
                 }
                 if (english && k == "region" && field == "中国区")
                     field = "China";
-                fields.push_back(k == "model" ? field + note : field);
+                fields.push_back(field);
             }
         }
         for (size_t i = 0; i < fields.size(); i++) {
@@ -161,6 +162,7 @@ Stat statusOf(const Index &i, const Pair &p, string d) {
         return {};
     return it->second.at(d);
 }
+J readRecord(const Pair &p, string d);
 void indexLibrary() {
     Index temp;
     for (auto &p : pairsList) {
@@ -172,12 +174,22 @@ void indexLibrary() {
                 continue;
             string d = f.path().stem().u8string();
             try {
-                midnight(d);
+                double day = midnight(d);
+                if (p.excluded(d)) continue;
                 ifstream stream(f.path(), ios::binary);
                 int header[4] = {};
                 stream.read((char *)header, sizeof header);
                 if (!stream || header[0] != 0x31504353 || header[3] + 16 != f.file_size())
                     continue;
+                // Earlier AHI archives could span both sides of a handover.
+                if (header[1] > 0 && !p.polar()) {
+                    for (const auto &[start, end] : sats.at(p.b).service) {
+                        if ((start > day && start < day + DAY) || (end > day && end < day + DAY)) {
+                            header[1] = int(readRecord(p, d).at("events").size());
+                            break;
+                        }
+                    }
+                }
                 temp[p.key()][d] = {header[1], header[2]};
             } catch (exception &) {
             }
@@ -191,7 +203,20 @@ J readRecord(const Pair &p, string d) {
     auto raw = readFile(recordPath(p, d));
     if (raw.size() < 17)
         throw runtime_error("Invalid record");
-    return J::from_cbor(raw.begin() + 16, raw.end());
+    auto record=J::from_cbor(raw.begin() + 16, raw.end());
+    if (!p.polar() && !sats.at(p.b).service.empty()) {
+        const auto &geo = sats.at(p.b);
+        auto &events = record.at("events");
+        events.erase(remove_if(events.begin(), events.end(), [&](const J &e) {
+            auto start = stamp(get(e, "geo_window_start_utc"));
+            return !geo.covers(start, start + geo.period);
+        }), events.end());
+    }
+    for(auto &event:record.at("events")) {
+        event.erase("geometry_only");
+        if(!p.polar())event.erase("instrument");
+    }
+    return record;
 }
 void writeRecord(const Pair &p, string d, J data, int count, int snox) {
     auto raw = J::to_cbor(data);
@@ -322,7 +347,7 @@ void runJob(J args, bool english = en.load(), bool gapsOnly = false) {
                     if (i >= tasks.size() || stopping || exiting)
                         return;
                     const Pair &p = tasks[i];
-                    string label = d + " · " + sats.at(p.a).display + " × " + sats.at(p.b).display;
+                    string label = d + " · " + sats.at(p.a).display + " × " + sats.at(p.b).display + (p.polar() ? "" : " / "+sats.at(p.b).instrument);
                     try {
                         if (!tracks.count(p.a) || (p.polar() && !tracks.count(p.b)))
                             throw runtime_error(tr("根数不可用", "Missing elements"));

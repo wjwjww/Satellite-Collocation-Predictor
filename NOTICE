@@ -1,6 +1,6 @@
-Satellite Collocation Predictor (SCP) 1.0
+Satellite Collocation Predictor (SCP) 1.1
 卫星轨道交叉预报
-Copyright 2026 Junwei Wang (王俊伟)
+Copyright 2026–2027 Junwei Wang (王俊伟)
 wangjw@cma.gov.cn  |  https://www.researchgate.net/profile/Junwei-Wang-28
 
 Junwei Wang publishes SCP as a personal open-source project for scientific research. Forecasts are intended for research use and require observational verification.
@@ -28,7 +28,7 @@ Paths below are relative to the installation folder (package/ in source).
   National Aeronautics and Space Administration.
   All Rights Reserved.
   The distributed map scripts are in the package/assets directory of
-  SCP-Research-1.0-Source.zip, supplied alongside the installer. For the original
+  SCP-1.1-Source.zip, supplied alongside the installer. For the original
   NASA Worldview sources see https://github.com/nasa-gibs/worldview.
 
 Imagery and geographical references

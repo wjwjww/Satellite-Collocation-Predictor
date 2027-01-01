@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+<title id="title">FY-3H · 2026-12-31 UTC</title>
+<desc id="desc">Screening windows from the two sample CSV files. White dots mark the pass or estimated scan time. The dashed IRS line spans four separate scan times.</desc>
+<rect width="1120" height="360" rx="14" fill="#0c1b2c"/>
+<path stroke="#33485b" d="M26 180H1094"/>
+<g font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#e9f2fd">
+<g transform="translate(0 0)">
+<text x="27" y="37" fill="#99d7ff" font-weight="bold">SNO</text>
+<text x="974" y="37" text-anchor="middle" fill="#9fb4cb">2026-12-31 UTC</text>
+<path d="M236 50v104" stroke="#32485d"/><text x="236" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:25</text>
+<path d="M352 50v104" stroke="#32485d"/><text x="352" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:30</text>
+<path d="M468 50v104" stroke="#32485d"/><text x="468" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:35</text>
+<path d="M584 50v104" stroke="#32485d"/><text x="584" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:40</text>
+<path d="M700 50v104" stroke="#32485d"/><text x="700" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:45</text>
+<path d="M816 50v104" stroke="#32485d"/><text x="816" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">02:50</text>
+<g transform="translate(0 76)"><text x="27" y="7" font-weight="600" fill="#60dafa">FY-3H</text>
+<path d="M236 0H816" stroke="#24394d" stroke-width="2"/>
+<path d="M647.68 0H722.31" stroke="#60dafa" stroke-width="8"/>
+<path d="M647.68 -10v20M722.31 -10v20" stroke="#60dafa" stroke-width="3"/>
+<circle cx="685.38" r="7.5" stroke="#0c1b2c" stroke-width="2.5" fill="#fff"/>
+<text font-family="Consolas, monospace" text-anchor="middle" x="974" y="7">02:42:44 – 02:45:57</text></g>
+<g transform="translate(0 133)"><text x="27" y="7" font-weight="600" fill="#ff9bce">Metop-SG-A1</text>
+<path d="M236 0H816" stroke="#24394d" stroke-width="2"/>
+<path d="M332.38 0H410.10" stroke="#ff9bce" stroke-width="8"/>
+<path d="M332.38 -10v20M410.10 -10v20" stroke="#ff9bce" stroke-width="3"/>
+<circle cx="370.85" r="7.5" stroke="#0c1b2c" stroke-width="2.5" fill="#fff"/>
+<text font-family="Consolas, monospace" text-anchor="middle" x="974" y="7">02:29:09 – 02:32:30</text></g>
+</g>
+<g transform="translate(0 180)">
+<text x="27" y="37" fill="#99d7ff" font-weight="bold">IRS  ·  LAC 3</text>
+<text x="974" y="37" text-anchor="middle" fill="#9fb4cb">2026-12-31 UTC</text>
+<path d="M236 50v104" stroke="#32485d"/><text x="236" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:25</text>
+<path d="M352 50v104" stroke="#32485d"/><text x="352" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:30</text>
+<path d="M468 50v104" stroke="#32485d"/><text x="468" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:35</text>
+<path d="M584 50v104" stroke="#32485d"/><text x="584" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:40</text>
+<path d="M700 50v104" stroke="#32485d"/><text x="700" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:45</text>
+<path d="M816 50v104" stroke="#32485d"/><text x="816" y="37" font-family="Consolas, monospace" text-anchor="middle" fill="#acc3da">00:50</text>
+<g transform="translate(0 76)"><text x="27" y="7" font-weight="600" fill="#60dafa">FY-3H</text>
+<path d="M236 0H816" stroke="#24394d" stroke-width="2"/>
+<path d="M456.40 0H607.20" stroke="#60dafa" stroke-width="8"/>
+<path d="M456.40 -10v20M607.20 -10v20" stroke="#60dafa" stroke-width="3"/>
+<circle cx="537.60" r="7.5" stroke="#0c1b2c" stroke-width="2.5" fill="#fff"/>
+<text font-family="Consolas, monospace" text-anchor="middle" x="974" y="7">00:34:30 – 00:41:00</text></g>
+<g transform="translate(0 133)"><text x="27" y="7" font-weight="600" fill="#ffc15e">MTG-S1 / IRS</text>
+<path d="M236 0H816" stroke="#24394d" stroke-width="2"/>
+<path d="M466.07 0H672.16" stroke="#ffc15e" stroke-width="8" stroke-dasharray="11 6"/>
+<path d="M466.07 -10v20M672.16 -10v20" stroke="#ffc15e" stroke-width="3"/>
+<circle cx="522.91" r="7.5" stroke="#0c1b2c" stroke-width="2.5" fill="#fff"/>
+<text font-family="Consolas, monospace" text-anchor="middle" x="974" y="7">00:34:55 – 00:43:48</text></g>
+</g>
+</g>
+</svg>

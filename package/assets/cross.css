@@ -175,3 +175,5 @@
   .time-head{gap:8px;font-size:11px}
   .time-selection{display:none}
 }
+
+#geo-legend div[hidden]{display:none}

@@ -32,13 +32,14 @@ window.ForecastRecords=(()=>{
   const inFilter=key=>data&&key>=data.dates[0]&&key<=data.dates.at(-1);
   const outside=L('筛选范围外','Outside filter');
   const kind=()=>mode==='geo'?channel.value:mode;
-  const names={giirs:'FY-4B / GIIRS',irs:'MTG-S1 / IRS'};
+  const names=window.SCPGeo;
+  for(const [k,label] of Object.entries(names)) channel.add(new Option(label,k));
   const title=r=>HirasOrbit.name(r.source)+' × '+(names[r.kind]||HirasOrbit.name(r.target));
   const gap=n=>[-1,-2,-4].includes(n);
   const styles=['has-events','no-events','failed','missing','na'];
   const status=n=>n>0?0:n===0?1:n===-1?3:(n===-3||n===-5)?4:2;
   const labels=[L('有交叉','With events'),L('无交叉','No events'),L('失败或未完成','Failed or partial'),L('未计算','Not run'),L('不适用','Not applicable')];
-  const describe=n=>n===-5?L('不适用 · 卫星已退役','Not applicable · Satellite retired'):n>0?n+L(' 项交叉',' events'):n===-4?L('计算未完成','Partial coverage'):n===-2?L('预报失败或缺少根数','Failed or missing elements'):n===-3?L('早于仪器模型适用日期','Before model availability'):labels[status(n)];
+  const describe=n=>n===-5?L('不适用 · 卫星已退役','Not applicable · Satellite retired'):n>0?n+L(' 项交叉',' events'):n===-4?L('计算未完成','Partial coverage'):n===-2?L('预报失败或缺少根数','Failed or missing elements'):n===-3?L('不在仪器模型适用时段内','Outside model service periods'):labels[status(n)];
   const busy=()=>posting||loading||active;
   function buttons(){
     for(const b of [allButton,pairButton,dayButton]){
@@ -58,9 +59,6 @@ window.ForecastRecords=(()=>{
     months.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
     if(n!==undefined)months.querySelector('[data-date="'+day+'"]').setAttribute('aria-pressed','true');
     $('record-selected').textContent=n===undefined?'':day+' UTC  ·  '+describe(n)+(inFilter(day)?'':'  ·  '+outside);
-    const mission=annual?.missions?.[r?.source]||annual?.missions?.[r?.target];
-    if(n>0&&mission&&day>mission.instrument_end.slice(0,10))
-      $('record-selected').textContent+='  ·  '+mission.instrument+L(' 已停用，仅轨道几何',' offline, geometry only');
     link.hidden=!(n>0);
     if(n>0){
       const q=new URLSearchParams({start:day,end:day,satellite:r.source});
@@ -278,7 +276,7 @@ window.ForecastRecords=(()=>{
   }
   first.value=entry.get('rStart')||'';last.value=entry.get('rEnd')||'';
   const scope=entry.get('rMode');
-  if(['giirs','irs','geo'].includes(scope)){mode='geo';channel.value=scope;}
+  if((scope==='geo'||Object.hasOwn(names,scope))){mode='geo';channel.value=scope;}
   if(scope==='polar')mode=scope;
   only.checked=entry.get('rOnly')==='1';
   for(const b of $('record-types').children)b.onclick=()=>{mode=b.dataset.kind;render(true);};

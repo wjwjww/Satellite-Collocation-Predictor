@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Install,[switch]$Online,[switch]$Web,[switch]$Fresh)
+param([Parameter(Mandatory=$true)][string]$Install,[switch]$Online,[switch]$Web,[switch]$Fresh,[switch]$Profiles)
 $ErrorActionPreference="Stop"
 Add-Type -AssemblyName System.Drawing
 Add-Type -TypeDefinition @"
@@ -95,6 +95,8 @@ try{
   [void][WinProbe]::SendMessageW($h,273,26,0)
   $dlg=Get-TestWindow $(if($english){'Forecast settings'}else{'预报设置'})
   Save-PanelImage $dlg options
+  $managerLabel=Read-PanelText ([WinProbe]::GetDlgItem($dlg,64))
+  if($managerLabel -notin @('卫星与仪器管理','Satellites and instruments')){throw "Manager label: $managerLabel"}
   foreach($id in 51,52,53,54){Read-PanelText ([WinProbe]::GetDlgItem($dlg,$id))}
   [void][WinProbe]::Write([WinProbe]::GetDlgItem($dlg,53),12,0,"17")
   [void][WinProbe]::Write([WinProbe]::GetDlgItem($dlg,54),12,0,"28679")
@@ -131,6 +133,10 @@ try{
 
    & node tests/web.cjs $base
    if($LASTEXITCODE -ne 0){throw 'Browser test failed'}
+   if($Profiles){
+    & node tests/profiles.cjs $base
+    if($LASTEXITCODE -ne 0){throw 'Manager tests failed'}
+   }
   }
   Save-PanelImage $h after
   [void][WinProbe]::SendMessageW($h,273,27,0)

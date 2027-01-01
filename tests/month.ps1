@@ -39,8 +39,8 @@ try {
  $txt|Set-Content "$root\benchmark.out"
  if($state.completed -ne 30){throw 'Incomplete month'}
  $english=(Read-PanelText $h) -eq 'Satellite Collocation Predictor (SCP)'
- $expected=if($english){@{17='Satellite 1';26='Polar satellite'}}else{@{17='卫星1';26='极轨卫星'}}
- $counts=@{17=0;26=0}
+ $expected=if($english){@{17='Satellite 1';25='Polar satellite'}}else{@{17='卫星1';25='极轨卫星'}}
+ $counts=@{17=0;25=0}
  foreach($csv in Get-ChildItem -LiteralPath "$root\ForecastResults" -Filter '2026-11-*.csv' -File -Recurse){
   $cols=[IO.File]::ReadLines($csv.FullName).GetEnumerator()
   try{
@@ -50,8 +50,8 @@ try {
    $counts[$fields.Length]++
   }finally{$cols.Dispose()}
  }
- if(!$counts[17] -or !$counts[26]){throw 'Missing polar or GEO CSVs'}
- Write-Output "CSV English=$english, polar=$($counts[17]), GEO=$($counts[26])"
+ if(!$counts[17] -or !$counts[25]){throw 'Missing polar or GEO CSVs'}
+ Write-Output "CSV English=$english, polar=$($counts[17]), GEO=$($counts[25])"
  $query='api/orbit-home?start_date=2026-11-01&end_date=2026-11-30&mode=SNOX&size=200&page='
  $rows=[Collections.Generic.List[object]]::new()
  $page=0

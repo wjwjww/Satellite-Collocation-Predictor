@@ -183,7 +183,7 @@ const UI=(()=>{
       for(const key of ['start','end'])url.searchParams.set(key,document.getElementById(prefix+'-'+key).value);
       const sat=document.getElementById(tab==='irs'?'irs-satellite':'satellite-filter').value;
       if(sat)url.searchParams.set('satellite',sat);else url.searchParams.delete('satellite');
-      url.hash=tab==='irs'?({all:'geo',irs:'irs',giirs:'giirs'})[document.getElementById('irs-channel').value]:tab;
+      url.hash=tab==='irs'?(document.getElementById('irs-channel').value==='all'?'geo':document.getElementById('irs-channel').value):tab;
     }
     location.replace(url);
   };

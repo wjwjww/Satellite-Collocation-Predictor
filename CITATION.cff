@@ -2,7 +2,10 @@ cff-version: 1.2.0
 message: "If you use SCP in your research, please cite the software and specify the version."
 type: software
 title: "Satellite Collocation Predictor (SCP)"
-version: "1.0"
+version: "1.1"
+date-released: 2027-01-01
+repository-code: "https://github.com/wjwjww/Satellite-Collocation-Predictor"
+url: "https://github.com/wjwjww/Satellite-Collocation-Predictor/releases/tag/v1.1"
 authors:
   - family-names: Wang
     given-names: Junwei
@@ -10,9 +13,10 @@ authors:
     website: "https://www.researchgate.net/profile/Junwei-Wang-28"
 license: Apache-2.0
 abstract: >-
-  SCP predicts candidate collocation windows for polar-orbiting satellite
-  pairs and for polar orbiters crossing the scan regions of geostationary
-  sounders. It provides UTC timelines, offline maps and daily CSV files.
+  SCP uses orbital elements to reconstruct and predict simultaneous nadir
+  overpasses (SNOs), near-overlapping polar tracks and polar–geostationary
+  collocations. Event lists provide UTC times, locations and candidate windows
+  for instrument intercalibration and comparison of satellite retrievals.
 keywords:
   - satellite collocation
   - remote sensing

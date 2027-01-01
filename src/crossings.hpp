@@ -22,8 +22,7 @@ J eventRow(const Pair &p, const Track &a, const Track &b, Match m, J win, string
            {"track_angle_degrees", m.theta},
            {"time_difference_seconds", m.u - m.t},
            {"mode", mode},
-           {"coarse_window", win},
-           {"geometry_only", p.has("SNPP") && (p.a == "SNPP" ? aTime : bTime) >= "2025-12-23T07:00:24Z"}};
+           {"coarse_window", win}};
     return j;
 }
 Match refine(const Track &a, const Track &b, double t, double u) {
@@ -164,7 +163,7 @@ J polar(const Pair &p, const Track &a, const Track &b) {
             Match m = refine(a, b, seed[1], seed[2]);
             if (m.separation > 1e-5 || abs(m.t - m.u) > 900.00001 || m.t < 0 || m.t >= DAY)
                 continue;
-            if (p.b == "SNPP" && a.start + m.u >= midnight("2026-12-12"))
+            if (isNpp(p.b) && a.start + m.u >= midnight("2026-12-12"))
                 continue;
             if (roots.empty() || abs(m.t - roots.back().t) >= 60 || abs(m.u - roots.back().u) >= 60)
                 roots.push_back(m);
@@ -205,7 +204,7 @@ J polar(const Pair &p, const Track &a, const Track &b) {
         for (int j = i; j <= i + 30; j++) {
             auto m = matches[j];
             if (!m.valid() || m.same != matches[i].same || (j > i && (m.u - matches[j - 1].u) * dir <= 0) ||
-                (p.b == "SNPP" && a.start + m.u >= midnight("2026-12-12"))) {
+                (isNpp(p.b) && a.start + m.u >= midnight("2026-12-12"))) {
                 yes = false;
                 break;
             }

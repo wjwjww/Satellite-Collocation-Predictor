@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-New-Item -ItemType Directory -Force -Path build,dist/1.0 | Out-Null
+New-Item -ItemType Directory -Force -Path build,dist/1.1 | Out-Null
 $files=@('SCP.exe') + @(Get-Content release-files.txt | Where-Object {
  $_.StartsWith('package/') -and $_ -ne 'package/satellites.json'
 } | ForEach-Object { $_.Substring(8).Replace('/','\') })
@@ -20,7 +20,7 @@ $del|Set-Content build/remove-files.nsh -Encoding UTF8
 $nsis=if($env:SCP_MAKENSIS){$env:SCP_MAKENSIS}else{'./tools/nsis-3.11/Bin/makensis.exe'}
 & $nsis /INPUTCHARSET UTF8 /V2 setup.nsi
 if($LASTEXITCODE -ne 0){throw 'NSIS'}
-$setup=Get-Item 'dist/1.0/SCP-Research-1.0-Windows-x64-Setup.exe'
+$setup=Get-Item 'dist/1.1/SCP-1.1-Windows-x64-Setup.exe'
 $sum=(Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 ("$sum  "+$setup.Name)|Set-Content ($setup.FullName+'.sha256') -Encoding ASCII
 $setup|Select-Object Name,Length

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SCP</title>
+<link rel="icon" href="satellite.svg"><link rel="stylesheet" href="manager.css"><script src="orbit-summary.js" defer></script><script src="manager.js" defer></script></head>
+<body>
+<header><div><img src="satellite.svg" alt="" width="48"><h1 data-l="卫星与仪器管理|Satellites and instruments"></h1><a id="back" data-l="查看预报 ↗|View forecasts ↗"></a><button id="lang"></button></div></header>
+<nav><div class="nav-inner"><div id="filters"><button data-tab="polar" data-l="极轨卫星|Polar satellites"></button><button data-tab="geo" data-l="静轨卫星|GEO satellites"></button></div>
+<div class="toolbar"><button id="import" data-l="导入清单|Import list"></button><input hidden id="file" type="file" accept=".json,application/json"><button id="export" data-l="导出清单|Export list"></button><button id="defaults" data-l="恢复默认|Restore defaults"></button></div></div></nav>
+<main>
+<section id="editor"><div class="panelHead"><h2 id="heading"></h2><button id="addSensor" hidden data-l="＋ 添加仪器|＋ Add sensor"></button></div><div id="bodyForm">
+<div id="modelView" hidden></div><div id="finder"><form id="lookup"><div class="line"><input id="search" autocomplete="off" maxlength="48"><button id="find" data-l="在线搜索|Search online"></button></div></form>
+<div id="choices"></div>
+<div id="hint" role="status"></div></div>
+<form id="configure">
+<div id="pair" class="line">
+<label><span data-l="卫星名称|Satellite name"></span><input id="name" required maxlength="40" placeholder="Aqua"></label>
+<div class="field"><div class="fieldLabel"><label for="norad" data-l="NORAD 编号|NORAD ID"></label>
+<div class="tip"><button type="button" id="noradHelp" aria-label="NORAD" aria-describedby="noradTip">?</button><div id="noradTip" role="tooltip"><b data-l="什么是 NORAD 编号？|What is a NORAD ID?"></b><p data-l="卫星在空间目标目录中的唯一编号，用于下载正确的轨道根数。选中搜索结果后会自动填入。例如 Aqua 的编号是 27424。|This unique satellite catalog number identifies the correct orbital elements. Choose a result to fill it automatically. Aqua is 27424."></p>
+<a target="_blank" rel="noreferrer" href="https://celestrak.org/satcat/search.php" data-l="到 CelesTrak 按名称查 NORAD CAT ID ↗|Find the NORAD CAT ID at CelesTrak ↗"></a></div></div></div><input id="norad" type="number" required min="1" max="999999999" placeholder="27424"></div>
+</div>
+<div id="polar">
+<div class="widthLabel"><label for="width_km" data-l="观测幅宽（跨轨）|Observation swath (cross-track)"></label><a href="https://space.oscar.wmo.int/instruments" target="_blank" rel="noreferrer" data-l="查询幅宽 · WMO OSCAR ↗|Find swath · WMO OSCAR ↗"></a></div>
+<div class="widthLine"><div class="km"><input type="number" id="width_km" min="0.001" max="6299.999" step="any" required placeholder="—"><span>km</span></div><div id="widthChoices"></div></div>
+<small id="source"></small>
+<div class="help"><b data-l="为什么要设置幅宽？|Why set the swath width?"></b>
+<small data-l="幅宽是垂直于飞行方向的地面观测总宽度。它会影响交叉点附近的候选时间窗口，通常幅宽越大，可匹配的时段越长。轨道交点和过境时刻不随幅宽改变。|Swath is the full ground width observed across the flight path. A wider swath can extend the candidate time window near a crossing. The intersection and pass times stay the same."></small>
+<div id="polarSketch"></div>
+<small data-l="按轨迹两侧对称覆盖初筛，实际观测还取决于扫描方式。|Screening assumes symmetric coverage. Actual observations depend on scan geometry."></small></div>
+</div>
+<fieldset id="geo" hidden disabled>
+<legend data-l="静轨仪器与扫描模型|GEO instrument and model"></legend>
+<label><span data-l="仪器名称|Instrument"></span><input id="instrument" required maxlength="32"></label>
+<div class="model" data-l="矩形区域 · 按纬度线性扫描（估算）|Rectangular region · Linear sweep estimate"></div>
+<small data-l="请从卫星运营方的观测计划或 L1 文件查标称星位、覆盖边界、首轮开始时刻和实际扫描用时。东经、北纬为正。|Use the operator’s scan plan or L1 metadata for the nominal slot, region, cycle and sweep timing. East and north are positive."></small>
+<div id="fields"></div>
+<label><span data-l="扫描方向|Sweep direction"></span><select id="reverse"><option value="0" data-l="由北向南|North to south"></option><option value="1" data-l="由南向北|South to north"></option></select></label>
+<small data-l="按纬度均匀扫描，仅适用于每日重复的矩形区域。周期需整除 24 小时。非逐像元实测时间。|Assumes a rectangular area and uniform latitude sweep. The cycle must divide 24 h. Times are estimates."></small>
+<button id="demo" type="button" data-l="填入扫描示例（演示参数）|Fill sample scan settings (illustrative)"></button>
+</fieldset>
+<p id="notice"></p>
+<div class="line"><button class="blue" id="save" data-l="保存并应用|Save and apply"></button><button type="button" id="clearForm" data-l="清空|Clear"></button></div>
+</form></div>
+</section>
+<section id="library"><div class="panelHead"><h2 data-l="预报清单|Forecast list"></h2><span id="inventory"></span><strong id="counts"></strong><button id="newGeo" hidden data-l="＋ 新增卫星|＋ New satellite"></button></div>
+<div id="columns"></div>
+<div id="rows"></div>
+<small id="listHint"></small>
+</section>
+</main><div id="message" role="status" hidden></div>
+<dialog id="confirm"><h2 id="dialogTitle"></h2><p id="summary"></p><div id="changeDetails"></div><form method="dialog" class="line"><button value="cancel" data-l="取消|Cancel" autofocus></button><button class="blue" value="ok" data-l="确认应用|Apply changes"></button></form></dialog>
+</body></html>

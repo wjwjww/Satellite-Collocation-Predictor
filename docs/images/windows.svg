@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="242" viewBox="0 0 1200 242">
+<title>FY-3H and FY-4B candidate windows, 2026-11-19 UTC</title>
+<rect width="1200" height="242" rx="13" fill="#0f2036"/>
+<g font-family="Consolas,Menlo,monospace" font-size="20" fill="#b9cee5">
+<path stroke="#35506a" d="M230 23V192"/><text x="230" y="220" text-anchor="middle">05:00</text><path stroke="#35506a" d="M452.5 23V192"/><text x="452.5" y="220" text-anchor="middle">05:05</text><path stroke="#35506a" d="M675 23V192"/><text x="675" y="220" text-anchor="middle">05:10</text><path stroke="#35506a" d="M897.5 23V192"/><text x="897.5" y="220" text-anchor="middle">05:15</text><path stroke="#35506a" d="M1120 23V192"/><text x="1120" y="220" text-anchor="middle">05:20</text>
+<text x="38" y="220">UTC</text></g>
+<path d="M726.9166666666667 65 L724.6916666666666 153" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5" opacity=".65"/>
+<text x="38" y="60" fill="#67e1ff" font-family="Segoe UI,Arial,Helvetica,Microsoft YaHei,sans-serif" font-weight="bold" font-size="22">FY-3H</text>
+ <text x="38" y="88" fill="#e7f2fa" font-family="Consolas,Menlo,monospace" font-size="21">05:11:10</text>
+ <path d="M600.8333333333334 65 H808.5" stroke="#67e1ff" stroke-width="7" />
+ <g fill="#67e1ff" font-family="Consolas,Menlo,monospace" font-size="21"><path d="M600.8333333333334 55v20" stroke="#67e1ff" stroke-width="3"/><text x="600.8333333333334" y="47" text-anchor="start">05:08:20</text><path d="M808.5 55v20" stroke="#67e1ff" stroke-width="3"/><text x="808.5" y="47" text-anchor="end">05:13:00</text></g>
+ <circle cx="726.9166666666667" cy="65" r="9" fill="#fff" stroke="#0b1931" stroke-width="4"/>
+<text x="38" y="148" fill="#ffc080" font-family="Segoe UI,Arial,Helvetica,Microsoft YaHei,sans-serif" font-weight="bold" font-size="22">FY-4B</text>
+ <text x="38" y="176" fill="#e7f2fa" font-family="Consolas,Menlo,monospace" font-size="21">05:11:07</text>
+ <path d="M373.8833333333333 153 H1074.7583333333332" stroke="#ffc080" stroke-width="7" stroke-dasharray="8 5"/>
+ <g fill="#ffc080" font-family="Consolas,Menlo,monospace" font-size="21"><path d="M373.8833333333333 143v20" stroke="#ffc080" stroke-width="3"/><text x="373.8833333333333" y="135" text-anchor="start">05:03:14</text><path d="M1074.7583333333332 143v20" stroke="#ffc080" stroke-width="3"/><text x="1074.7583333333332" y="135" text-anchor="end">05:18:59</text></g>
+ <circle cx="724.6916666666666" cy="153" r="9" fill="#fff" stroke="#0b1931" stroke-width="4"/>
+<text x="752" y="114" font-family="Consolas,Menlo,monospace" font-weight="bold" font-size="23" fill="#fff">Δt = −3 s</text>
+</svg>

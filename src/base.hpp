@@ -15,6 +15,7 @@
 #include <fstream>
 #include <thread>
 #include <mutex>
+#include <shared_mutex>
 #include <atomic>
 #include <chrono>
 #include <set>
@@ -169,7 +170,23 @@ struct Sat {
     string id, display, instrument;
     int norad;
     double width;
+    string channel;
+    double slot = 0, west = 0, east = 0, south = 0, north = 0;
+    int period = 0, offset = 0, sweep = 0;
+    bool reverse = false, custom = false;
+    string diskSince;
+    // UTC intervals are half-open. Empty means no handovers beyond diskSince.
+    vector<pair<double,double>> service;
+    bool covers(double from, double until) const {
+        for (const auto &[start, end] : service)
+            if (start < until && (!end || from < end)) return true;
+        return service.empty();
+    }
 };
+map<string, Sat> sats;
+Strs names, geoNames;
+shared_mutex catalogMutex;
+bool isNpp(const string &k) { return sats.at(k).norad == 37849; }
 struct Pair {
     string a, b, kind;
     string key() const { return a + "_" + b; }
@@ -178,47 +195,24 @@ struct Pair {
     bool polar() const { return kind == "polar"; }
     bool has(string n) const { return n.empty() || n == "ALL" || n == a || n == b; }
     int excluded(string d) const {
-        if (has("SNPP") && d >= "2026-12-12")
+        if ((isNpp(a) || isNpp(b)) && d >= "2026-12-12")
             return -5;
+        if (!polar()) {
+            const auto &geo = sats.at(b);
+            if (d < geo.diskSince) return -3;
+            if (!geo.service.empty()) {
+                double start = midnight(d);
+                if (!geo.covers(start, start + DAY)) return -3;
+            }
+        }
         if ((kind == "irs" && d < "2026-07-15") || (kind == "giirs" && d < "2024-03-05"))
             return -3;
         return 0;
     }
 };
-map<string, Sat> sats;
-Strs names;
 vector<Pair> pairsList;
 vector<double> dut;
-void config() {
-    auto list = J::parse(readFile(root / "satellites.json"));
-    set<int> ids;
-    for (auto &v : list) {
-        if (!v.value("enabled", true))
-            continue;
-        string k = str(v.at("id"));
-        int n = v.at("norad");
-        double w = v.at("width_km");
-        if (k.empty() || k.size() > 20 ||
-            k.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != string::npos || sats.count(k) ||
-            k == "ALL" || k == "FY4B" || k == "MTGS1" || n <= 0 || !ids.insert(n).second ||
-            !(w > 0 && w < 6300))
-            throw runtime_error("Invalid satellite profile: " + k);
-        names.push_back(k);
-        sats[k] = {k, v.value("name", k), str(v.at("instrument")), n, w};
-    }
-    if (names.empty())
-        throw runtime_error("No enabled satellite");
-    for (auto &a : names) {
-        for (auto &b : names)
-            if (a < b)
-                pairsList.push_back({a, b, "polar"});
-        pairsList.push_back({a, "FY4B", "giirs"});
-        pairsList.push_back({a, "MTGS1", "irs"});
-    }
-    sats["FY4B"] = {"FY4B", "FY-4B", "GIIRS", 48808, 0};
-    sats["MTGS1"] = {"MTGS1", "MTG-S1", "IRS", 64723, 0};
-    dut = J::parse(readFile(root / "assets/dut1.json")).get<vector<double>>();
-}
+#include "catalog.hpp"
 Path defaultCache() {
     return root / L"OrbitElements";
 }

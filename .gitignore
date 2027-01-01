@@ -7,6 +7,7 @@
 /package/*.exe
 /package/*.lib
 /package/settings.json
+/package/profiles.json
 /package/OrbitElements/
 /package/ForecastResults/
 /package/预报结果/

@@ -16,7 +16,7 @@ def table(p):
     with p.open(encoding='utf-8-sig',newline='') as f:
         rows=csv.reader(f)
         header=next(rows)
-        return list(rows)
+        return [r[:1]+[""]+r[1:] if len(r)==25 else r for r in rows]
 def stamp(s):
     return datetime.fromisoformat(s)
 def us(s,day):
@@ -80,7 +80,7 @@ for label,ref in [('Python',py),('baseline',old)]:
                 matched[name]=max(matched[name],diff)
                 assert diff<=(0.05 if label=='baseline' and mode=='SNO-X' and i<2 else 0.001),(name,diff,path)
 assert len(mismatches)==4
-print('SCP 1.0',totals,matched,mismatches,flush=True)
+print('SCP 1.1',totals,matched,mismatches,flush=True)
 members=defaultdict(list)
 for e in json.loads((root/'snox.json').read_text(encoding='utf-8-sig')):
     assert e['mode']=='SNOX'

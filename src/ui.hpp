@@ -61,6 +61,7 @@ string selected() {
     return i >= 0 && i < (int)choices.size() ? choices[i] : "ALL";
 }
 void fillSat() {
+    shared_lock<shared_mutex> lock(catalogMutex);
     string prev = selected();
     choices = {"ALL"};
     Strs labels = {tr("所有卫星", "All satellites")};
@@ -74,8 +75,10 @@ void fillSat() {
     for (auto &k : names)
         add(k, sats.at(k).display);
     if (index(modeBox) != 1) {
-        add("FY4B", "FY-4B / GIIRS");
-        add("MTGS1", "MTG-S1 / IRS");
+        for(auto &k:geoNames) {
+            auto &s=sats.at(k);
+            add(k,s.display+" / "+s.instrument);
+        }
     }
     combo(satBox, labels, idx);
 }
@@ -177,6 +180,7 @@ void createMain(HWND h) {
     language();
 }
 void openWeb(bool info) {
+    shared_lock<shared_mutex> lock(catalogMutex);
     string a = dateOf(fromDay), b = dateOf(toDay), sat = selected();
     if (!info)
         dates(a, b);
@@ -185,8 +189,8 @@ void openWeb(bool info) {
         url += "#help";
     else {
         url += "&start=" + a + "&end=" + b;
-        if (sat == "FY4B" || sat == "MTGS1")
-            url += sat == "FY4B" ? "#giirs" : "#irs";
+        if (sats.count(sat) && !sats.at(sat).channel.empty())
+            url += "#"+sats.at(sat).channel;
         else {
             if (sat != "ALL")
                 url += "&satellite=" + sat;
@@ -234,6 +238,7 @@ void createOpts(HWND h) {
     edit(h, 54, 202, 250, 90, to_string(preferred), true);
     label(h, 76, 308, 251, 326, tr("默认 8767，端口被占用时自动切换", "Default 8767. Switches if busy."));
     button(h, 63, 24, 321, 116, 35, tr("恢复默认", "Defaults"));
+    button(h, 64, 152, 321, 266, 35, tr("卫星与仪器管理","Satellites and instruments"));
     button(h, IDCANCEL, 432, 321, 96, 35, tr("取消", "Cancel"));
     button(h, IDOK, 540, 321, 96, 35, tr("保存", "Save"));
 }
@@ -389,6 +394,13 @@ void command(HWND h, int id, int code) {
             SendMessage(h, WM_CLOSE, 0, 0);
         if (id == 61 || id == 62)
             browse(GetDlgItem(h, id - 10));
+        if(id==64) {
+            string url=address()+"assets/manager.html?lang="+(en?"en":"zh");
+            if((intptr_t)ShellExecuteW(h,L"open",wide(url).c_str(),nullptr,nullptr,SW_SHOWNORMAL)<=32)msg(h,url);
+            else if (text(GetDlgItem(h,51))==cache.wstring() && text(GetDlgItem(h,52))==output.wstring() &&
+                     text(GetDlgItem(h,53))==to_wstring(timeoutSec) && text(GetDlgItem(h,54))==to_wstring(preferred))
+                SendMessage(h,WM_CLOSE,0,0);
+        }
         if (id == 63) {
             set(GetDlgItem(h, 51), defaultCache().u8string());
             set(GetDlgItem(h, 52), defaultOut().u8string());
@@ -469,6 +481,9 @@ LRESULT CALLBACK proc(HWND h, UINT msgId, WPARAM w, LPARAM l) {
             logLine(*s);
             return 0;
         }
+        case WM_APP + 4:
+            fillSat();
+            return 0;
         case WM_APP + 2:
             enable();
             return 0;

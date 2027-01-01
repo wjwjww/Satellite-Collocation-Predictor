@@ -40,11 +40,6 @@
           const badge=document.createElement('span');badge.className='mode'+(e.mode==='SNOX'?' snox':'');
           badge.textContent=v;td.append(badge);
         }else td.textContent=v;
-        if(i===0&&e.geometry_only){
-          const flag=document.createElement('small');
-          flag.className='geo-flag';flag.textContent=L(' · 仅几何',' · Geometry only');
-          flag.title=L('Suomi-NPP 的 CrIS 已停用','Suomi-NPP CrIS is offline');td.append(flag);
-        }
         if(i===2||i===3)td.className='clock';
         if(i===4)td.className='direction';
       });
@@ -66,8 +61,7 @@
     $('#event-empty').hidden=!!rows.length;$('#event-empty').textContent=state.home.inactive?L('所选卫星已退役，该时段不适用。','Satellite retired. This period is outside the mission.'):state.home.date_pending?L('所选日期或组合尚未完成补算，暂不能判断是否有交叉事件。','Some dates or pairs are pending. Crossings are unknown.'):state.home.status==='WAITING_FIRST_FORECAST'?L('当前目录暂无极轨记录，请在控制窗口开始预报。','No polar results here. Start a forecast in the desktop app.'):L('当前筛选条件下没有交叉事件。','No crossings match these filters.');
     $('#page-status').textContent=total?`${begin+1}–${Math.min(begin+state.size,total)} / ${total} · ${L('第 ','Page ')}${state.page+1}${L(' 页','')}`:L('0 项事件','0 events');$('#previous-page').disabled=state.page===0;$('#next-page').disabled=state.page>=pages-1;
   }
-  function nodeClock(passes,d){const h=passes.filter(p=>p.direction===d).map(p=>p.local_solar_hour);if(!h.length)return '—';let a=Math.atan2(h.reduce((s,v)=>s+Math.sin(v/12*Math.PI),0),h.reduce((s,v)=>s+Math.cos(v/12*Math.PI),0))*12/Math.PI;if(a<0)a+=24;const n=Math.round(a*60)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-  let instruments={},satTimer,satRequest=0;
+  let satTimer,satRequest=0;
   function satelliteCard(s,{name,instrument,badge,badgeTitle,rows,footer,source,note}){
     const geo=s.channel?' geo-card':'';
     const lines=rows.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('');
@@ -88,12 +82,12 @@
     const status=s.loading?L('正在获取轨道根数…','Fetching orbital elements…'):L('暂无有效根数，请查看桌面日志','No valid elements · Check the log');
     return satelliteCard(s,{
       name:s.platform,instrument:s.instrument,
-      badge:fy?L('中国 · REGC','China · REGC'):L('欧洲 · LAC 1–4','Europe · LAC 1–4'),
-      badgeTitle:fy?L('中国 · REGC 区域扫描','China · REGC regional scan'):L('欧洲 · LAC 1–4 分区轮扫','Europe · LAC 1–4 scan cycle'),
+      badge:s.disk_period?L('全圆盘 · ','Full disk · ')+s.disk_period/60+L(' 分钟',' min'):s.channel!=='irs'&&!fy?L('区域估算','Regional model'):fy?L('中国 · REGC','China · REGC'):L('欧洲 · LAC 1–4','Europe · LAC 1–4'),
+      badgeTitle:s.disk_period?L('UTC 周期中点估算','UTC cycle midpoint estimate'):s.channel!=='irs'&&!fy?L('自定义线性扫描','Custom linear sweep'):fy?L('中国 · REGC 区域扫描','China · REGC regional scan'):L('欧洲 · LAC 1–4 分区轮扫','Europe · LAC 1–4 scan cycle'),
       source:s.historical?L('历史根数','Historical'):s.provider==='cache'?L('有效缓存','Cached'):s.provider,
       rows:[
         [L('高度 / 倾角','Alt. / Incl.'),ready?s.height_km.toFixed(1)+' km / '+s.inclination_deg.toFixed(4)+'°':'—'],
-        [L('标称星位','Nominal slot'),east(s.nominal_lon,0)+' / 0°'],
+        [L('标称星位','Nominal slot'),east(s.nominal_lon,Number.isInteger(s.nominal_lon)?0:2)+' / 0°'],
         [s.historical?L('历史星下点','Past subpoint'):L('推算星下点','Subpoint'),ready?east(s.lon)+' / '+north(s.lat):'—'],
         [L('经纬偏差','Δ lon / lat'),ready?signed(s.delta_lon)+' / '+signed(s.delta_lat):'—'],
         [L('星下点偏移','Ground offset'),ready?'≈ '+s.offset_km.toFixed(1)+' km':'—']
@@ -109,7 +103,6 @@
     try{
       const result=await api('/api/satellite-overview',{signal:AbortSignal.timeout(12000)});
       if(id!==satRequest)return;
-      instruments=result.instruments;
       if(state.home){state.home.satellites=result.polar;renderSatellites();}
       $('#geo-cards').innerHTML=result.geo.map(geoCard).join('');
       if(result.geo.some(s=>s.loading))delay=1800;
@@ -132,10 +125,10 @@
       else if(s.element_cache_reused)footer.push(L('本轮下载失败，使用有效缓存','Download failed · Using cached elements'));
       else if(ready&&s.computed_start_utc)footer.push(L('推算起点','Start')+'  '+clock(s.computed_start_utc)+' UTC');
       return satelliteCard(s,{
-        name:orbit.name(s.platform),instrument:instruments[s.platform]||s.instrument||'',badge,
-        source:s.retired?L('CrIS 已停用','CrIS offline'):s.overview_cached?L('历史根数','Historical'):s.element_cache_reused?L('有效缓存','Cached'):'',
+        name:orbit.name(s.platform),instrument:L('幅宽 ','Swath ')+s.width_km+' km',badge,
+        source:s.overview_cached?L('历史根数','Historical'):s.element_cache_reused?L('有效缓存','Cached'):'',
         rows:[
-          [L('轨道高度','Altitude'),ready?s.height_km.minimum.toFixed(0)+'–'+s.height_km.maximum.toFixed(0)+' km':'—'],
+          [L('轨道高度','Altitude'),orbitAltitude(s.height_km)],
           [L('轨道周期','Period'),ready?s.period_minutes.toFixed(2)+L(' 分钟',' min'):'—'],
           [L('轨道倾角','Inclination'),ready?s.inclination_degrees.toFixed(2)+'°':'—'],
           [L('升轨赤道过境','Ascending node'),node('ASCENDING')],
@@ -236,3 +229,9 @@
     ForecastRecords.open();
   }
 })();
+
+const profileLink=document.getElementById('profile-manager');
+profileLink.querySelector('b').textContent=L('卫星与仪器管理','Manage satellites and instruments');
+profileLink.href='/assets/manager.html?lang='+(UI.en?'en':'zh');
+window.addEventListener('storage',evt=>{if(evt.key==='scp-profiles')location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

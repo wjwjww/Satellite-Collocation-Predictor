@@ -11,17 +11,17 @@ ${StrStr}
 !define APP "Satellite Collocation Predictor (SCP)"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JunweiWang.SCP.Research"
 Name "${APP}"
-OutFile "dist\1.0\SCP-Research-1.0-Windows-x64-Setup.exe"
+OutFile "dist\1.1\SCP-1.1-Windows-x64-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SCP-Research"
 RequestExecutionLevel user
 ManifestDPIAware true
 
 
-VIProductVersion "1.0.0.0"
-VIAddVersionKey /LANG=1033 "ProductVersion" "1.0"
+VIProductVersion "1.1.0.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "1.1"
 VIAddVersionKey /LANG=1033 "ProductName" "${APP}"
 VIAddVersionKey /LANG=1033 "FileDescription" "SCP Windows x64 Setup"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.1"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright Junwei Wang"
 !define MUI_ICON "src\orbit.ico"
 !define MUI_UNICON "src\orbit.ico"
@@ -39,7 +39,7 @@ LangString FolderHint ${LANG_SIMPCHINESE} "为当前用户安装卫星轨道交�
 LangString FolderHint ${LANG_ENGLISH} "Install for this user. Elements and forecasts are stored in the installation folder by default and kept on uninstall. Choose a separate writable folder."
 LangString CloseApp ${LANG_SIMPCHINESE} "请先退出正在运行的 SCP。"
 LangString CloseApp ${LANG_ENGLISH} "Please close SCP before continuing."
-LangString BadDir ${LANG_SIMPCHINESE} "请使用独立、可写的空文件夹，或原 SCP的安装目录。"
+LangString BadDir ${LANG_SIMPCHINESE} "请使用独立、可写的空文件夹，或原 SCP 的安装目录。"
 LangString BadDir ${LANG_ENGLISH} "Choose a writable empty folder or the existing SCP installation."
 LangString Shortcut ${LANG_SIMPCHINESE} "卫星轨道交叉预报"
 LangString Shortcut ${LANG_ENGLISH} "Satellite Collocation Predictor"
@@ -112,7 +112,7 @@ Section "SCP"
   IfFileExists "$INSTDIR\.scp-research-install" 0 +2
   SetFileAttributes "$INSTDIR\.scp-research-install" NORMAL
   FileOpen $0 "$INSTDIR\.scp-research-install" w
-  FileWrite $0 "SCP Research 1.0"
+  FileWrite $0 "SCP 1.1"
   FileClose $0
   SetFileAttributes "$INSTDIR\.scp-research-install" HIDDEN
   !include "build\install-files.nsh"
@@ -138,7 +138,7 @@ Section "SCP"
     CreateShortcut "$SMPROGRAMS\$(Shortcut).lnk" "$INSTDIR\SCP.exe"
     WriteRegStr HKCU "${UNKEY}" "DisplayName" "$(Shortcut)"
     WriteRegStr HKCU "${UNKEY}" "Shortcut" "$(Shortcut)"
-    WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "1.0"
+    WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "1.1"
     WriteRegStr HKCU "${UNKEY}" "Publisher" "Junwei Wang"
     WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\SCP.exe"
     WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"

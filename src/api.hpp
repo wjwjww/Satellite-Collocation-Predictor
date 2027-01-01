@@ -7,65 +7,67 @@ J rangeStatus() {
     v["active"] = bool(busy);
     return v;
 }
+J polarOrbit(int norad) {
+    bool retired = norad == 37849 && today() >= "2026-12-12";
+    J card = {{"norad_id", norad}, {"retired", retired}, {"retired_on", "2026-12-12"}};
+    J el;
+    {
+        Lock l(gpMutex);
+        auto &g = gp[elementKey(norad)];
+        auto it = retired ? g.lower_bound(midnight("2026-11-02")) : g.end();
+        if (it != g.begin())
+            el = prev(it)->second;
+        else if (!g.empty())
+            el = g.rbegin()->second;
+    }
+    if (!el.empty())
+        try {
+            Orbit orb(el);
+            double lo = 1e8, hi = 0, start = orb.epoch;
+            J passes = J::array();
+            double tw = 0, daylight = 0;
+            int nday = 0;
+            double old = orb.at(start).q.z;
+            for (int i = 0; i <= 86400; i += 60) {
+                auto x = orb.at(start + i);
+                lo = min(lo, x.h);
+                hi = max(hi, x.h);
+                if (x.q.z * old < 0) {
+                    double t = start + i - 60 * x.q.z / (x.q.z - old);
+                    double hr = fmod(t / 3600 + lon(orb.at(t).q) / 15 + 24, 24);
+                    tw += min(abs(hr - 6), abs(hr - 18));
+                    if (hr > 6 && hr < 18) {
+                        daylight += hr;
+                        nday++;
+                    }
+                    passes.push_back(
+                        {{"direction", old < 0 ? "ASCENDING" : "DESCENDING"}, {"local_solar_hour", hr}});
+                }
+                old = x.q.z;
+            }
+            card.update({{"period_minutes", 1440 / el["rev"].get<double>()},
+                         {"inclination_degrees", el["inc"]},
+                         {"height_km", {{"minimum", lo}, {"maximum", hi}}},
+                         {"epoch_utc", iso(start)},
+                         {"computed_start_utc", iso(start)},
+                         {"overview_cached", nowUTC() - start > 3 * DAY},
+                         {"equator_passes", passes},
+                         {"orbit_type", passes.empty()                 ? "极轨卫星"
+                                        : tw < passes.size()           ? "晨昏轨道"
+                                        : nday && daylight / nday < 12 ? "上午星"
+                                                                       : "下午星"}});
+        } catch (exception &) {
+        }
+    return card;
+}
 J overviewPolar() {
     J out = J::array();
     for (auto &k : names) {
-        auto &s = sats.at(k);
-        bool retired = k == "SNPP" && today() >= "2026-12-12";
-        J card = {{"platform", k},
-                  {"norad_id", s.norad},
-                  {"instrument", s.instrument},
-                  {"retired", retired},
-                  {"retired_on", "2026-12-12"}};
-        J el;
-        {
-            Lock l(gpMutex);
-            auto &g = gp[k];
-            auto it = retired ? g.lower_bound(midnight("2026-11-02")) : g.end();
-            if (it != g.begin())
-                el = prev(it)->second;
-            else if (!g.empty())
-                el = g.rbegin()->second;
-        }
-        if (!el.empty())
-            try {
-                Orbit orb(el);
-                double lo = 1e8, hi = 0, start = orb.epoch;
-                J passes = J::array();
-                double tw = 0, daylight = 0;
-                int nday = 0;
-                double old = orb.at(start).q.z;
-                for (int i = 0; i <= 86400; i += 60) {
-                    auto x = orb.at(start + i);
-                    lo = min(lo, x.h);
-                    hi = max(hi, x.h);
-                    if (x.q.z * old < 0) {
-                        double t = start + i - 60 * x.q.z / (x.q.z - old);
-                        double hr = fmod(t / 3600 + lon(orb.at(t).q) / 15 + 24, 24);
-                        tw += min(abs(hr - 6), abs(hr - 18));
-                        if (hr > 6 && hr < 18) {
-                            daylight += hr;
-                            nday++;
-                        }
-                        passes.push_back(
-                            {{"direction", old < 0 ? "ASCENDING" : "DESCENDING"}, {"local_solar_hour", hr}});
-                    }
-                    old = x.q.z;
-                }
-                card.update({{"period_minutes", 1440 / el["rev"].get<double>()},
-                             {"inclination_degrees", el["inc"]},
-                             {"height_km", {{"minimum", lo}, {"maximum", hi}}},
-                             {"epoch_utc", iso(start)},
-                             {"computed_start_utc", iso(start)},
-                             {"overview_cached", nowUTC() - start > 3 * DAY},
-                             {"equator_passes", passes},
-                             {"orbit_type", passes.empty()                 ? "极轨卫星"
-                                            : tw < passes.size()           ? "晨昏轨道"
-                                            : nday && daylight / nday < 12 ? "上午星"
-                                                                           : "下午星"}});
-            } catch (exception &) {
-            }
-        out.push_back(card);
+        const auto &s = sats.at(k);
+        auto card = polarOrbit(s.norad);
+        card["platform"] = k;
+        card["width_km"] = s.width;
+        out.push_back(std::move(card));
     }
     return out;
 }
@@ -82,9 +84,9 @@ J satelliteView() {
         fetching = true;
         geoChecked = t;
         geoWorker = thread([t]() {
-            Strs list = {"FY4B", "MTGS1"};
+            Strs list = geoNames;
             for (auto &n : names) {
-                bool retired = n == "SNPP" && today() >= "2026-12-12";
+                bool retired = isNpp(n) && today() >= "2026-12-12";
                 if (nearest(n, retired ? midnight("2026-10-31") : t, retired ? 2 : 3).is_null())
                     list.push_back(n);
             }
@@ -92,7 +94,7 @@ J satelliteView() {
                 try {
                     if (exiting || configuring || busy)
                         break;
-                    double at = k == "SNPP" && today() >= "2026-12-12" ? midnight("2026-10-31") : t;
+                    double at = isNpp(k) && today() >= "2026-12-12" ? midnight("2026-10-31") : t;
                     obtain(k, at, at, true);
                 } catch (exception &e) {
                     say(e.what());
@@ -100,17 +102,16 @@ J satelliteView() {
             fetching = false;
         });
     }
-    J geo = J::array(), instruments = J::object();
-    for (string k : names)
-        instruments[k] = sats.at(k).instrument;
-    for (string k : {"FY4B", "MTGS1"}) {
+    J geo = J::array();
+    for (string k : geoNames) {
         auto &s = sats.at(k);
-        double nominal = k == "FY4B" ? 105. : 0.;
-        J row = {{"channel", k == "FY4B" ? "giirs" : "irs"},
+        double nominal = s.slot;
+        J row = {{"channel", s.channel},
                  {"platform", s.display},
                  {"instrument", s.instrument},
                  {"norad_id", s.norad},
                  {"nominal_lon", nominal},
+                 {"disk_period", s.diskSince.empty()?0:s.period},
                  {"provider", "cache"},
                  {"loading", bool(fetching)}};
         auto el = nearest(k, t, 1e6);
@@ -135,7 +136,7 @@ J satelliteView() {
             }
         geo.push_back(row);
     }
-    return {{"geo", geo}, {"polar", overviewPolar()}, {"instruments", instruments}};
+    return {{"geo", geo}, {"polar", overviewPolar()}};
 }
 J records(J q) {
     auto lib = snapshot();
@@ -156,10 +157,8 @@ J records(J q) {
             counts.push_back(statusOf(lib, p, d).count);
         rows.push_back({{"source", p.a}, {"target", p.b}, {"kind", p.kind}, {"id", p.key()}, {"days", counts}});
     }
-    J missions = {
-        {"SNPP", {{"end", "2026-12-12"}, {"instrument_end", "2025-12-23T07:00:24Z"}, {"instrument", "CrIS"}}}};
     return {{"dates", range},       {"rows", rows},         {"satellites", names},
-            {"missions", missions}, {"active", bool(busy)}, {"session", token}};
+            {"active", bool(busy)}, {"session", token}};
 }
 // UTC day boundaries also bound the working set, even for a year-long selection.
 J queryPolar(const J &q, bool csv = false, string *exportBuf = nullptr) {
@@ -266,12 +265,12 @@ J queryGeo(const J &q, string *buffer = nullptr) {
     auto range = dates(get(q, "start", today()), get(q, "end", get(q, "start", today())));
     set<string> days, ready, issues;
     J all = J::array();
-    bool inactive = true;
+    bool inactive = true, outsideService = false;
     vector<Pair> selected;
     for (auto &p : pairsList)
         if (!p.polar() && (kind == "all" || p.kind == kind) && (k.empty() || p.a == k)) {
             for (auto &[d, s] : lib[p.key()])
-                if (s.count >= 0)
+                if (s.count >= 0 && !p.excluded(d))
                     days.insert(d);
             selected.push_back(p);
         }
@@ -286,13 +285,24 @@ J queryGeo(const J &q, string *buffer = nullptr) {
             int n = statusOf(lib, p, d).count;
             if (n == -5)
                 continue;
-            inactive = false;
             if (n == -3) {
-                issues.insert(p.b + " · " + (p.kind == "irs" ? "2026-07-15" : "2024-03-05") + " UTC →");
+                outsideService = true;
+                const auto &g=sats.at(p.b);
+                if (!g.service.empty()) {
+                    if (kind != "all") {
+                        string msg = g.display + " / " + g.instrument + " · UTC";
+                        for (const auto &w : g.service)
+                            msg += "  " + iso(w.first).substr(0,16) + " → " + (w.second ? iso(w.second).substr(0,16) : "");
+                        issues.insert(msg);
+                    }
+                    continue;
+                }
+                issues.insert(g.display+" / "+g.instrument+" · "+(!g.diskSince.empty()?g.diskSince:p.kind=="irs"?"2026-07-15":"2024-03-05")+" UTC →");
                 continue;
             }
+            inactive = false;
             if (n < 0) {
-                issues.insert(d + " " + p.b + " " + p.a + " 未计算");
+                issues.insert(d + " " + sats.at(p.b).display + " / " + sats.at(p.b).instrument + " × " + sats.at(p.a).display + " 未计算");
                 continue;
             }
             ready.insert(d);
@@ -321,6 +331,7 @@ J queryGeo(const J &q, string *buffer = nullptr) {
               {"ready", ready.size()},
               {"ready_dates", ready},
               {"days", days},
+              {"outside_service", inactive && outsideService},
               {"inactive", inactive}};
     if (buffer) {
         *buffer += "]," + meta.dump().substr(1);
@@ -337,7 +348,13 @@ J geoMap(const J &q) {
                 if (e["polar_utc"] == get(q, "polar_utc") && e["geo_utc"] == get(q, "geo_utc")) {
                     static const J irs = J::parse(readFile(root / "assets/irs.json")),
                                    fy = J::parse(readFile(root / "assets/giirs.json"));
-                    auto &grid = channel == "irs" ? irs : fy;
+                    J regional;
+                    const auto &geo=sats.at(p.b);
+                    if(!geo.diskSince.empty()) regional=diskRegion(geo);
+                    else if(geo.period)
+                        regional={{"area",J::array({J::array({{geo.west,geo.south},{geo.east,geo.south},
+                          {geo.east,geo.north},{geo.west,geo.north},{geo.west,geo.south}})})}};
+                    const auto &grid = geo.period ? regional : channel == "irs" ? irs : fy;
                     Orbit orb(r.at("elements").at(k));
                     J context = J::array();
                     for (int dir : {-1, 1}) {

@@ -1,5 +1,6 @@
 #pragma once
 #include "api.hpp"
+#include "manage.hpp"
 string decode(const string &s) {
     string out;
     for (size_t i = 0; i < s.size(); i++) {
@@ -39,9 +40,15 @@ Reply route(string path, J q) {
         J display = J::object();
         for (auto &k : names)
             display[k] = sats.at(k).display;
-        return {"window.SCPPlatforms=" + display.dump() + ";", "text/javascript; charset=utf-8"};
+        J geo = J::object();
+        for(const auto &k:geoNames) {
+            auto &s=sats.at(k);
+            geo[s.channel]=s.display+" / "+s.instrument;
+        }
+        return {"window.SCPPlatforms=" + display.dump() + ";window.SCPGeo="+geo.dump()+";window.SCPRevision="+to_string(revision)+";", "text/javascript; charset=utf-8"};
     }
-    if (path == "/health")
+    if (path == "/api/profiles") j=catalogView();
+    else if (path == "/health")
         j = {{"status", "SERVING"}};
     else if (path == "/api/records")
         j = records(q);
@@ -99,7 +106,7 @@ Reply request(SOCKET fd) {
     auto more = [&]() {
         char buf[4096];
         int n = recv(fd, buf, sizeof buf, 0);
-        if (n <= 0 || raw.size() > 32768)
+        if (n <= 0 || raw.size() > 98304)
             throw runtime_error("Request too large");
         raw.append(buf, n);
     };
@@ -128,16 +135,23 @@ Reply request(SOCKET fd) {
     auto idx = first[1].find('?');
     string path = first[1].substr(0, idx);
     if (first[0] == "POST") {
-        if (path != "/api/records/backfill" || header["x-orbit-session"] != token ||
+        if ((path != "/api/records/backfill" && path!="/api/profiles" && path!="/api/profiles/search") || header["x-orbit-session"] != token ||
             header["origin"] != "http://" + header["host"] ||
             header["content-type"].rfind("application/json", 0) != 0)
             return {R"({"result":"forbidden"})", "application/json", 403};
         int len = stoi(header.at("content-length"));
-        if (len <= 0 || len > 4096)
+        if (len <= 0 || len > (path=="/api/profiles"?65536:4096))
             throw runtime_error("Invalid payload");
         while (raw.size() < boundary + 4 + len)
             more();
         J a = J::parse(raw.substr(boundary + 4, len));
+        if(path=="/api/profiles") {
+            unique_lock<shared_mutex> lock(catalogMutex);
+            return {applyProfiles(a).dump()};
+        }
+        if(path=="/api/profiles/search")
+            return {findSatellite(get(a,"q")).dump()};
+        shared_lock<shared_mutex> lock(catalogMutex);
         string pair = str(a.at("pair")), sat = str(a.at("satellite")), mode = str(a.at("mode"));
         if ((sat != "ALL" && !sats.count(sat)) || mode.empty() ||
             none_of(pairsList.begin(), pairsList.end(), [&](auto &p) { return chosen(p, a); }))
@@ -153,6 +167,7 @@ Reply request(SOCKET fd) {
             if (e != string::npos)
                 q[decode(t.substr(0, e))] = decode(t.substr(e + 1));
         }
+    shared_lock<shared_mutex> lock(catalogMutex);
     return route(path, q);
 }
 void sendall(SOCKET fd, string_view s) {

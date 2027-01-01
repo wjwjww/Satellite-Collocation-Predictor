@@ -14,6 +14,17 @@ docs/Third-party.md
 docs/User-Guide-ZH.md
 docs/User-Guide.md
 docs/Validation.md
+docs/images/scp-en.png
+docs/images/scp-zh.png
+docs/images/windows.svg
+docs/images/crossing-windows.svg
+docs/images/manager-en.png
+docs/images/manager-zh.png
+docs/examples/FY3H_FY4B_2026-11-19.csv
+docs/examples/FY3H_METOPSGA1_2026-12-31-en.csv
+docs/examples/FY3H_METOPSGA1_2026-12-31-zh.csv
+docs/examples/FY3H_MTGS1_2026-12-31-en.csv
+docs/examples/FY3H_MTGS1_2026-12-31-zh.csv
 docs/images/about-en.png
 docs/images/about-zh.png
 docs/images/desktop-en.png
@@ -37,6 +48,9 @@ package/assets/help.css
 package/assets/help.js
 package/assets/irs.css
 package/assets/irs.js
+package/assets/manager.html
+package/assets/manager.js
+package/assets/manager.css
 package/assets/irs.json
 package/assets/language.css
 package/assets/language.js
@@ -45,6 +59,7 @@ package/assets/orbit-calendar.js
 package/assets/orbit-home.css
 package/assets/orbit-home.html
 package/assets/orbit-home.js
+package/assets/orbit-summary.js
 package/assets/orbit-review.css
 package/assets/orbit-review.html
 package/assets/orbit-review.js
@@ -79,6 +94,8 @@ setup.nsi
 source.ps1
 src/api.hpp
 src/base.hpp
+src/catalog.hpp
+src/manage.hpp
 src/crossings.hpp
 src/geo.hpp
 src/library.hpp
@@ -105,3 +122,4 @@ vendor/SGP4.cpp
 vendor/SGP4.h
 vendor/json-LICENSE.txt
 vendor/json.hpp
+tests/profiles.cjs

@@ -4,8 +4,9 @@ struct Cell {
     int sector = 0, id = 0;
     double zen = 0, offset = 0;
 };
-Cell cell(V p, bool fy) {
-    double L = lon(p), P = lat(p), lam = (L - (fy ? 105 : 0)) * deg, s = p.z, c = cos(P * deg),
+Cell cell(V p, const Sat &g) {
+    bool fy = g.channel == "giirs";
+    double L = lon(p), P = lat(p), lam = (L - g.slot) * deg, s = p.z, c = cos(P * deg),
            n = 6378.137 / sqrt(1 - .00669437999014 * s * s);
     double dx = 42164 - n * c * cos(lam), y = n * c * sin(lam), z = n * .99330562000986 * s;
     double zen =
@@ -13,6 +14,13 @@ Cell cell(V p, bool fy) {
         deg;
     if (zen > 70)
         return {};
+    if (!g.diskSince.empty())return {1,1,zen,g.period/2.};
+    if (g.period) {
+        if (P < g.south || P > g.north || L < g.west || L > g.east)
+            return {};
+        double fraction=(g.north-P)/(g.north-g.south);
+        return {1,1,zen,(g.reverse?1-fraction:fraction)*g.sweep};
+    }
     double east = atan2(y, dx) / deg, north = atan2(z, hypot(dx, y)) / deg;
     if (fy) {
         int col = floor((east + .7) / (2 * atan(96. / 35786) / deg) + 13.5),
@@ -39,9 +47,25 @@ Cell cell(V p, bool fy) {
     auto b = block[i];
     return {i + 1, 1000 * (i + 1) + dw, zen, b[2] + 4.85 + (dw - b[0]) * (b[3] - b[2] - 9.7) / (b[1] - b[0])};
 }
+// Trace the actual 70 degree screening boundary with longitude centred on the satellite.
+J diskRegion(const Sat &g) {
+    J ring=J::array();
+    for(int i=0;i<=180;i++){
+        double bearing=(i%180)*2*deg,lo=0,hi=PI/2;
+        double x=0,y=0;
+        for(int j=0;j<24;j++){
+            double a=(lo+hi)/2;
+            x=g.slot*deg+atan2(sin(a)*sin(bearing),cos(a));
+            y=asin(sin(a)*cos(bearing));
+            if(cell({cos(y)*cos(x),cos(y)*sin(x),sin(y)},g).sector)lo=a;
+            else hi=a;
+        }
+        ring.push_back({x/deg,y/deg});
+    }
+    return {{"area",J::array({ring})}};
+}
 J geoEvents(const Pair &p, const Track &a) {
     bool fy = p.kind == "giirs";
-    const auto &s = sats.at(p.a);
     const auto &g = sats.at(p.b);
     J events = J::array();
     const int seq[] = {3, 4, 3, 4, 3, 4, 2, 4, 2, 4, 2, 4, 3, 4, 3, 4, 3, 4, 1, 4, 1, 4, 1, 4};
@@ -52,10 +76,22 @@ J geoEvents(const Pair &p, const Track &a) {
     };
     map<int, vector<Sample>> groups;
     for (int t = 0; t < 86400; t += 10) {
-        auto c = cell(a.at(t).q, fy);
+        auto c = cell(a.at(t).q, g);
         if (!c.sector)
             continue;
-        if (fy) {
+        if (g.period) {
+            // A full disk has no pixel timing here. Associate a sample with its UTC cycle.
+            if(!g.diskSince.empty()){
+                int cycle=t/g.period*g.period;
+                if (!g.covers(a.start+cycle, a.start+cycle+g.period)) continue;
+                groups[cycle].push_back({t,c,cycle+c.offset});
+                continue;
+            }
+            // A repeating regional sweep. Use the nearest scan, including adjacent UTC days.
+            int cycle=g.offset+g.period*int(nearbyint((t-g.offset-c.offset)/g.period));
+            double scan=cycle+c.offset;
+            if (abs(scan-t)<=900) groups[cycle].push_back({t,c,scan});
+        } else if (fy) {
             int cycle = 3600 + 7200 * (int)nearbyint((t - c.offset - 3600) / 7200);
             double scan = nearbyint(cycle + c.offset);
             if (abs(scan - t) <= 900)
@@ -85,7 +121,6 @@ J geoEvents(const Pair &p, const Track &a) {
             double t = best.t, b = a.start;
             auto q = a.at(t).q;
             J row = {{"platform", p.a},
-                     {"instrument", s.instrument},
                      {"geo_platform", g.display},
                      {"geo_instrument", g.instrument},
                      {"channel", p.kind},
@@ -102,7 +137,7 @@ J geoEvents(const Pair &p, const Track &a) {
                      {"lon", rd(lon(q))},
                      {"zenith", rd(best.c.zen, 100)},
                      {"direction", a.head(t).n.z > 0 ? "升轨" : "降轨"},
-                     {"region", fy ? "中国区" : "LAC " + to_string(best.c.sector)},
+                     {"region", g.period ? "Regional sweep" : fy ? "中国区" : "LAC " + to_string(best.c.sector)},
                      {"track", path},
                      {"sector", best.c.sector},
                      {"cell", best.c.id},
@@ -110,10 +145,19 @@ J geoEvents(const Pair &p, const Track &a) {
                      {"max_time_seconds", 900},
                      {"max_zenith_deg", 70},
                      {"retained", false},
-                     {"model", fy ? "FY-4B / GIIRS · REGC · nominal v1"
-                                  : "MTG-S1 / IRS · 0° · EUM2033485 v1 · nominal raster v1"},
-                     {"geometry_only", p.a == "SNPP" && b + t >= stamp("2025-12-23T07:00:24Z")}};
-            if (fy) {
+                     {"model", g.period ? "Regional sweep (linear estimate) · "+g.id : fy ? "FY-4B / GIIRS · REGC · nominal v1"
+                                  : "MTG-S1 / IRS · 0° · EUM2033485 v1 · nominal raster v1"}};
+            if(!g.diskSince.empty()){
+                row["full_disk"]=true;
+                row["nominal_lon"]=g.slot;
+                row["region"]="Full disk";
+                row["cycle_utc"]=row["geo_window_start_utc"]=iso(b+cycle);
+                row["geo_window_end_utc"]=iso(b+cycle+g.period);
+                row["model"]=g.display+" / "+g.instrument+" · full disk "+to_string(g.period/60)+" min · UTC cycle midpoint estimate";
+            } else if (g.period) {
+                row["estimated_sweep"]=true;
+                row["cycle_utc"]=iso(b + cycle);
+            } else if (fy) {
                 row["scan_row"] = best.c.sector;
                 row["scan_col"] = best.c.id % 100;
                 row["cycle_utc"] = iso(b + cycle);

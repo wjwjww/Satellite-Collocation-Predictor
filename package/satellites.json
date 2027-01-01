@@ -2,7 +2,6 @@
   {
     "id": "FY3E",
     "name": "FY-3E",
-    "instrument": "HIRAS-II",
     "norad": 49008,
     "width_km": 2300,
     "enabled": true
@@ -10,7 +9,6 @@
   {
     "id": "FY3F",
     "name": "FY-3F",
-    "instrument": "HIRAS-II",
     "norad": 57490,
     "width_km": 2300,
     "enabled": true
@@ -18,7 +16,6 @@
   {
     "id": "FY3H",
     "name": "FY-3H",
-    "instrument": "HIRAS-II",
     "norad": 65815,
     "width_km": 2300,
     "enabled": true
@@ -26,7 +23,6 @@
   {
     "id": "SNPP",
     "name": "Suomi-NPP",
-    "instrument": "CrIS",
     "norad": 37849,
     "width_km": 2200,
     "enabled": true
@@ -34,7 +30,6 @@
   {
     "id": "JPSS1",
     "name": "JPSS-1",
-    "instrument": "CrIS",
     "norad": 43013,
     "width_km": 2200,
     "enabled": true
@@ -42,7 +37,6 @@
   {
     "id": "JPSS2",
     "name": "JPSS-2",
-    "instrument": "CrIS",
     "norad": 54234,
     "width_km": 2200,
     "enabled": true
@@ -50,7 +44,6 @@
   {
     "id": "METOPB",
     "name": "Metop-B",
-    "instrument": "IASI",
     "norad": 38771,
     "width_km": 2200,
     "enabled": true
@@ -58,7 +51,6 @@
   {
     "id": "METOPC",
     "name": "Metop-C",
-    "instrument": "IASI",
     "norad": 43689,
     "width_km": 2200,
     "enabled": true
@@ -66,7 +58,6 @@
   {
     "id": "METOPSGA1",
     "name": "Metop-SG-A1",
-    "instrument": "IASI-NG",
     "norad": 65159,
     "width_km": 2000,
     "enabled": true

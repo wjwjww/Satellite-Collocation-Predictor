@@ -4,7 +4,8 @@
   const query=new URLSearchParams(location.search), tab=document.querySelector('[data-tab=irs]');
   const day=HirasOrbit.utcDay(), size=60;
   const first=$('start'),last=$('end'),sat=$('satellite'),channel=$('channel');
-  channel.value=['irs','giirs'].includes(location.hash.slice(1))?location.hash.slice(1):'all';
+  for(const [k,label] of Object.entries(window.SCPGeo))channel.add(new Option(label,k));
+  channel.value=Object.hasOwn(window.SCPGeo,location.hash.slice(1))?location.hash.slice(1):'all';
   const clock=t=>t.slice(5,19).replace('T',' ');
   let data, rows=[], page=0, map, layer, serial=0, latest, timer;
   const timeline=CrossTimeline.create($('timeline'),index=>{
@@ -27,7 +28,7 @@
       tileGrid:HirasMapTools.tileGrid(5),wrapX:true,url:'/map-assets/tiles/{z}/{x}/{y}.jpg',
       attributions:L('NASA Blue Marble · 离线底图','NASA Blue Marble · Offline map')})});
     map=new ol.Map({target:'irs-map',layers:[base,new ol.layer.Vector({source:layer})],
-      view:new ol.View({projection:'EPSG:4326',center:[0,0],zoom:1,maxZoom:8})});
+      view:new ol.View({projection:'EPSG:4326',center:[0,0],zoom:1,maxZoom:8,multiWorld:true})});
   }
   let current=null, request=null, closeView=false;
   new ResizeObserver(()=>{
@@ -96,7 +97,7 @@
           image:new ol.style.Icon({img:arrow,scale:.5,rotation:angle,rotateWithView:true})});
       });
     }
-    const spot=new ol.geom.Point([e.lon,e.lat]);
+    const spot=new ol.geom.Point([e.mapLon??e.lon,e.lat]);
     feature(spot,()=>{
       const x=map.getPixelFromCoordinate(spot.getCoordinates())?.[0]||0;
       const side=x>map.getSize()[0]/2?-1:1;
@@ -121,13 +122,16 @@
     mapMessage('');
     if(!e){$('title').textContent=L('暂无候选','No candidates');$('detail').textContent='';return;}
     const name=HirasOrbit.name(e.platform);
-    $('title').textContent=name+' / '+e.instrument+' × '+e.geo_platform+' / '+e.geo_instrument+(e.geometry_only?L(' · 仅轨道几何',' · Geometry only'):'');
-    $('area').textContent=e.geo_instrument+L(' 标称覆盖区',' coverage');
+    $('title').textContent=name+' × '+e.geo_platform+' / '+e.geo_instrument;
+    $('area').textContent=e.geo_instrument+(e.full_disk?L(' 天顶角 ≤ 70°',' zenith ≤ 70°'):e.estimated_sweep?L(' 设定区域',' configured bounds'):L(' 标称覆盖区',' coverage'));
+    for(const key of ['sector','dwell'])document.querySelector('.key-'+key).parentElement.hidden=!!(e.estimated_sweep||e.full_disk);
+    if(e.full_disk)$('title').textContent+=L(' · 全圆盘周期中点估算',' · Full disk midpoint estimate');
+    if(e.estimated_sweep)$('title').textContent+=L(' · 区域线性估算',' · Linear sweep estimate');
     $('sector').textContent=e.channel==='giirs'?L('第 ','Row ')+e.scan_row+L(' 扫描行',''):e.region+L(' 分区',' sector');
     $('line').textContent=e.samples>1?L('初筛合格轨段','Candidate track'):L('单采样点','Single sample');
     $('tail').textContent=L('窗外轨迹与航向','Outside window');
     const duration=(Date.parse(e.end_utc)-Date.parse(e.start_utc))/1000;
-    const label=e.channel==='giirs'?L('第 ','Row ')+e.scan_row+L(' 行第 ',', column ')+e.scan_col+L(' 列',''):e.region;
+    const label=e.full_disk?e.geo_window_start_utc.slice(11,16)+'–'+e.geo_window_end_utc.slice(11,16)+' UTC':e.estimated_sweep?L('区域扫描','Regional sweep'):e.channel==='giirs'?L('第 ','Row ')+e.scan_row+L(' 行第 ',', column ')+e.scan_col+L(' 列',''):e.region;
     const coordinate=(v,pos,neg)=>Math.abs(v).toFixed(3)+'°'+(v<0?neg:pos);
     const delta=(e.delta_s>0?'+':'')+e.delta_s+' s';
     const lines=[
@@ -137,6 +141,7 @@
       [L('根数历元','Epoch'),e.epoch.slice(0,19).replace('T',' ')+' UTC'+(e.retained?L('  ·  沿用上次结果','  ·  previous result'):'')],
       [name,clock(e.polar_utc)+' UTC'],
       [e.geo_instrument,clock(e.geo_utc)+L(' UTC  ·  时差 ',' UTC  ·  Δt ')+delta]];
+    if(e.full_disk)lines[2][0]=L('位置 / 周期','Site / cycle');
     $('detail').replaceChildren(...lines.map(([title,value])=>{
       const p=document.createElement('p'),key=document.createElement('span'),val=document.createElement('b');
       key.textContent=title;val.textContent=value;p.append(key,val);return p;
@@ -148,6 +153,12 @@
       const r=await fetch('/api/geo-map?'+args,{signal:job.signal});
       if(!r.ok)throw Error(L('未能读取扫描范围','Cannot read scan coverage'));
       overlay=await r.json();e.track=overlay.track;
+      if(e.full_disk){
+        // Keep the track and coverage on the same copy of the map at the date line.
+        const unwrap=x=>x+360*Math.round((e.nominal_lon-x)/360);
+        for(const pt of [...e.track,...overlay.context.flat()])pt[0]=unwrap(pt[0]);
+        e.mapLon=unwrap(e.lon);
+      }
     }catch(err){
       if(job.signal.aborted)return;
       e.track=[[e.lon,e.lat]];mapMessage(L('轨迹读取失败，仅显示代表点。','Cannot load track. Reference point only.'));
@@ -181,7 +192,7 @@
     }
     $('rows').closest('.table-scroll').scrollTop=0;
     $('empty').hidden=rows.length>0;
-    $('empty').textContent=data.inactive?L('所选卫星已退役，该时段不适用。','Satellite retired. This period is outside the mission.'):!data.ready?L('暂无可用结果，请在控制窗口选择日期并开始预报。','No results. Select dates and start a forecast in the desktop app.'):L('已有结果中没有符合条件的候选。','No candidates match these filters.');
+    $('empty').textContent=data.outside_service?L('所选时段不在仪器的预设业务期内。','Outside the instrument’s preset service periods.'):data.inactive?L('所选卫星已退役，该时段不适用。','Satellite retired. This period is outside the mission.'):!data.ready?L('暂无可用结果，请在控制窗口选择日期并开始预报。','No results. Select dates and start a forecast in the desktop app.'):L('已有结果中没有符合条件的候选。','No candidates match these filters.');
     $('page').textContent=rows.length?(start+1)+' – '+Math.min(rows.length,start+size)+' / '+rows.length:L('0 项','0 results');
     $('prev').disabled=!page;$('next').disabled=start+size>=rows.length;
     $('export').disabled=!rows.length;
@@ -243,12 +254,12 @@
   for(const control of [first,last,sat,channel])control.onchange=()=>{if(first.value&&last.value)load();};
   $('lag').onchange=$('angle').onchange=filter;
   $('export').onclick=()=>{
-    const keys=['platform','instrument','geo_platform','geo_instrument','polar_utc','geo_utc',
+    const keys=['platform','geo_platform','geo_instrument','polar_utc','geo_utc',
       'start_utc','end_utc','geo_window_start_utc','geo_window_end_utc','geo_scan_count',
       'delta_s','region','scan_row','scan_col','cycle_utc','zenith','lat','lon','direction',
       'epoch','retained','model','sample_seconds','max_time_seconds','max_zenith_deg'];
-    const header=L('极轨卫星,极轨仪器,静轨卫星,静轨仪器,极轨时刻UTC,静轨估计时刻UTC,极轨窗口开始UTC,极轨窗口结束UTC,静轨估计窗口开始UTC,静轨估计窗口结束UTC,静轨估计扫描时刻数,静轨减极轨秒,区域,估计扫描行,估计扫描列,GIIRS轮次开始UTC,静轨天顶角度,纬度,经度,轨向,根数历元UTC,沿用旧结果,标称模型,采样秒,时差上限秒,天顶角上限度','Polar satellite,Polar instrument,GEO satellite,GEO instrument,Polar pass UTC,Estimated GEO UTC,Polar window start UTC,Polar window end UTC,Estimated GEO window start UTC,Estimated GEO window end UTC,Estimated GEO scan count,GEO minus polar (s),Region,Scan row,Scan column,GIIRS cycle UTC,GEO zenith (deg),Latitude,Longitude,Direction,Epoch UTC,Previous result,Model,Sample interval (s),Max offset (s),Max zenith (deg)');
-    const csv=[header,...rows.map(e=>keys.map(k=>'"'+UI.text(String(e[k]??'')+(k==='model'&&e.geometry_only?L(' · CrIS 已停用，仅轨道几何',' · CrIS offline, geometry only'):'')).replaceAll('"','""')+'"').join(','))].join('\r\n');
+    const header=L('极轨卫星,静轨卫星,静轨仪器,极轨时刻UTC,静轨估计时刻UTC,极轨窗口开始UTC,极轨窗口结束UTC,静轨估计窗口开始UTC,静轨估计窗口结束UTC,静轨估计扫描时刻数,静轨减极轨秒,区域,估计扫描行,估计扫描列,扫描轮次开始UTC,静轨天顶角度,纬度,经度,轨向,根数历元UTC,沿用旧结果,标称模型,采样秒,时差上限秒,天顶角上限度','Polar satellite,GEO satellite,GEO instrument,Polar pass UTC,Estimated GEO UTC,Polar window start UTC,Polar window end UTC,Estimated GEO window start UTC,Estimated GEO window end UTC,Estimated GEO scan count,GEO minus polar (s),Region,Scan row,Scan column,Scan cycle UTC,GEO zenith (deg),Latitude,Longitude,Direction,Epoch UTC,Previous result,Model,Sample interval (s),Max offset (s),Max zenith (deg)');
+    const csv=[header,...rows.map(e=>keys.map(k=>'"'+UI.text(String(k==='platform'&&e.platform.startsWith('N')&&e.platform.length>=18?HirasOrbit.name(e.platform):e[k]??'')).replaceAll('"','""')+'"').join(','))].join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
     a.download='GEO_'+channel.value+'_'+first.value+'_'+last.value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   };
@@ -256,5 +267,5 @@
   for(const b of document.querySelectorAll('[data-tab]')){
     b.addEventListener('click',()=>{if(b!==tab)clearTimeout(timer);});
   }
-  if(['#irs','#giirs','#geo'].includes(location.hash))tab.click();
+  if(location.hash==='#geo'||Object.hasOwn(window.SCPGeo,location.hash.slice(1)))tab.click();
 })();

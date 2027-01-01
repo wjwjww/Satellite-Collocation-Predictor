@@ -115,7 +115,7 @@ using Elements = map<double, J>;
 void parseGP(const Sat &s, const string &raw, Elements &out) {
     auto add = [&](J v) {
         Orbit o(v);
-        if (s.id == "SNPP" && o.epoch >= midnight("2026-12-12"))
+        if (s.norad == 37849 && o.epoch >= midnight("2026-12-12"))
             return;
         out[o.epoch] = v;
     };
@@ -195,7 +195,7 @@ struct Transfer {
         SetEvent(t->ready);
     }
 };
-string https(wstring host, wstring path, bool overview) {
+string https(wstring host, wstring path, bool overview, bool lookup=false) {
     auto check = [](BOOL b) {
         if (!b) {
             DWORD e = GetLastError();
@@ -207,7 +207,7 @@ string https(wstring host, wstring path, bool overview) {
                                 " (" + to_string(e) + ")");
         }
     };
-    Internet session = WinHttpOpen(L"SCP/1.0 (satellite collocation)", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    Internet session = WinHttpOpen(L"SCP/1.1 (satellite collocation)", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                    nullptr, nullptr, WINHTTP_FLAG_ASYNC);
     int ms = timeoutSec * 1000;
     check(WinHttpSetTimeouts(session.h, ms, ms, ms, ms));
@@ -233,7 +233,7 @@ string https(wstring host, wstring path, bool overview) {
     auto wait = [&](BOOL sent) {
         check(sent);
         while (true) {
-            if (exiting || (overview ? configuring.load() : stopping.load()))
+            if (exiting || (!lookup && (overview ? configuring.load() : stopping.load())))
                 throw runtime_error(tr("已取消", "Cancelled"));
             if (GetTickCount64() >= deadline) {
                 SetLastError(ERROR_WINHTTP_TIMEOUT);
@@ -272,31 +272,50 @@ mutex gpMutex;
 map<string, mutex> fetchLocks;
 map<string, Elements> gp;
 map<string, double> attempted;
+string elementKey(int norad) {
+    for (const auto &d : defaults)
+        if (d["norad"] == norad) return get(d, "id");
+    return "N" + to_string(norad);
+}
+string elementKey(const string &n) { return elementKey(sats.at(n).norad); }
 void loadGP() {
     Lock l(gpMutex);
     gp.clear();
     attempted.clear();
-    for (auto &[k, s] : sats) {
-        gp[k];
-        fetchLocks.try_emplace(k);
+    auto sources = sats;
+    // Disabled polar profiles can show cached orbits without becoming forecast or download targets.
+    for (const auto &r : profiles) {
+        if (get(r, "type") != "polar" || r.at("enabled").get<bool>()) continue;
+        int id = r.at("norad").get<int>();
+        auto key = elementKey(id);
+        sources.try_emplace(key, Sat{key, get(r,"name"), "", id, 0});
+    }
+    map<string, string> keys;
+    for (const auto &[k, s] : sources) {
+        auto key = elementKey(s.norad);
+        keys.emplace(k, key);
+        gp[key];
+        fetchLocks.try_emplace(key);
     }
     for (auto &f : fs::directory_iterator(cache)) {
         if (!f.is_regular_file())
             continue;
         auto p = f.path();
         string filename = p.filename().u8string();
-        for (auto &[k, s] : sats)
-            if (filename.rfind(k + "-", 0) == 0 || p.stem().u8string() == k) {
+        auto stem = p.stem().u8string();
+        for (const auto &[k, key] : keys)
+            if (filename.rfind(key + "-", 0) == 0 || stem == key || stem == k) {
                 try {
-                    parseGP(s, readFile(p), gp[k]);
+                    parseGP(sources.at(k), readFile(p), gp[key]);
                 } catch (exception &) {
                 }
+                break;
             }
     }
 }
 J nearest(string n, double t, double age) {
     Lock l(gpMutex);
-    auto &g = gp[n];
+    auto &g = gp[elementKey(n)];
     if (g.empty())
         return nullptr;
     auto i = g.lower_bound(t);
@@ -305,13 +324,14 @@ J nearest(string n, double t, double age) {
     return abs(i->first - t) <= age * DAY ? i->second : J(nullptr);
 }
 J obtain(string n, double day, double end, bool overview = false) {
-    Lock one(fetchLocks.at(n));
+    const string physical=elementKey(n);
+    Lock one(fetchLocks.at(physical));
     auto &s = sats.at(n);
     double t = min(day, nowUTC());
     bool old = nowUTC() - t > DAY * 2;
     J good = nearest(n, t, 3);
     string id = to_string(s.norad);
-    string key = n + (old ? iso(t, true) : "current");
+    string key = physical + (old ? iso(t, true) : "current");
     {
         Lock lock(gpMutex);
         if (offline || (!old && !good.is_null() && abs(t - good["epoch"].get<double>()) < 7200) ||
@@ -341,10 +361,10 @@ J obtain(string n, double day, double end, bool overview = false) {
             J rows = J::array();
             for (auto &[ep, v] : found)
                 rows.push_back(v);
-            saveFile(cache / (n + "-" + iso(t, true) + "-" + provider + ".json"), rows.dump());
+            saveFile(cache / (physical + "-" + iso(t, true) + "-" + provider + ".json"), rows.dump());
             {
                 Lock lock(gpMutex);
-                gp[n].insert(found.begin(), found.end());
+                gp[physical].insert(found.begin(), found.end());
             }
             good = nearest(n, t, 3);
             say(prefix + tr("下载成功", "Downloaded") + " · " + to_string(found.size()));

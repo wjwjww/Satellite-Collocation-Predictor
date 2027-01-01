@@ -7,7 +7,7 @@ def read(root):
     rows={}
     for p in root.glob('*/'+day+'.csv'):
         with p.open(encoding='utf-8-sig',newline='') as f:
-            rd=csv.reader(f);next(rd);rows[p.parent.name]=list(rd)
+            rd=csv.reader(f);next(rd);rows[p.parent.name]=[r[:1]+[""]+r[1:] if len(r)==25 else r for r in rd]
     return rows
 ref,new=read(a),read(b)
 print(day,len(ref),len(new),sum(map(len,ref.values())),sum(map(len,new.values())))
